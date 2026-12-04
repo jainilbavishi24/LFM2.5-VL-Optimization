@@ -618,5 +618,96 @@ notes(sl, "Our takeaways. Measure first: at batch 1 the GPU waits for launches, 
           "quality and memory, not just speed: memory measurement exposed a bug in our own runtime. Future work: a 4-bit "
           "prompt pass, less vision arithmetic on small GPUs, multi-stream serving, and newer edge GPUs. Thank you.")
 
+# ----------------------------------------------------------------------------------------------- spoken script
+# The speaker notes are the exact words to say (one speaker, ~140 words per minute, target < 10 minutes).
+# presentations/final/script.md is written from the same text, with running times.
+SCRIPT = [
+    ("Title",
+     "Hello, we are Team 21: Jainil, Gautam and Bibek. Our project makes LiquidAI's LFM2.5-VL, a 1.6-billion-parameter "
+     "vision-language model, faster and more efficient on edge devices. In the next ten minutes I will cover what we "
+     "achieved and what we learned. In short: the model is 1.5 to 2.7 times faster per word on five NVIDIA GPUs with its "
+     "original weights, about four times faster on a Jetson with 4-bit weights, and its accuracy changes by at most 0.3 "
+     "points on 19,000 benchmark questions."),
+    ("Recap",
+     "A quick recap. Our problem is batch-one inference: one user at a time, as on a robot or a camera. The goal was a "
+     "faster first word, faster following words, less energy and less memory, with the same answers. At Evaluation 1 we "
+     "measured the baseline, Hugging Face Transformers. Each word took 3.83 milliseconds, twice the memory floor of 1.9, "
+     "because the GPU waited for 703 kernel launches per word and sat idle 55 percent of the time. At Evaluation 2 our "
+     "prototype was 1.5 to 2.7 times faster on five GPUs, with no change on 19,000 questions. For this final evaluation "
+     "we compared against four engines on the Jetson, ran a full ablation and sweeps, and found and fixed a memory bug."),
+    ("Related work and novelty",
+     "This matrix shows what existing engines do and what we add. Every engine, including ours, uses a CUDA graph for "
+     "decoding, and several also have padding-free vision attention and 4-bit weights. What nobody else has is in the "
+     "other rows: a fused kernel for LFM2's gated short convolution, bit-exact image preprocessing on the GPU, a 4-bit "
+     "kernel fixed for the eight SMs of an edge GPU, and a quality evaluation with paired statistical tests on 19,000 "
+     "questions. We build on FlashAttention, Flash-Decoding, GPTQ and the quantization work listed at the bottom."),
+    ("Method",
+     "Our method is simple: measure, then apply one fix per bottleneck along the pipeline. Each box shows the result on "
+     "the Blackwell in blue and on the Jetson in orange. First, image preprocessing moves from the CPU to two GPU kernels "
+     "with bit-identical output: on the Jetson, 58 down to 17 milliseconds for a full-HD photo. Second, the vision "
+     "encoder skips the padding in attention: 1,129 down to 902 milliseconds. Third, the prompt runs through our fused "
+     "kernels. Fourth, every word is one CUDA graph replay of 123 kernels, instead of 703 separate launches: 41.8 down to "
+     "26.1 milliseconds per word on the Jetson. The chart on the right shows where the Jetson's first word goes: the "
+     "vision encoder is about two thirds of it. Everything on this slide is lossless BF16."),
+    ("Results: five GPUs",
+     "These are the lossless results on five GPUs. Blue is Hugging Face, orange is ours. We are 1.8 times faster on the "
+     "Blackwell, 2.7 on the L40S, 2.4 on the T4, 1.5 on the DGX Spark and 1.6 on the Jetson. More importantly, on every "
+     "GPU we are within 1.09 to 1.24 times of the memory floor, which is the time needed just to read the weights once. "
+     "Hugging Face's speed depends on each machine's CPU; ours depends on the GPU's memory bandwidth."),
+    ("Results: the Jetson against every engine",
+     "Here is the comparison on the Jetson against every engine, with identical inputs. On the left, time per word: "
+     "Hugging Face takes 41.8 milliseconds, torch.compile 30.2, llama.cpp 29.6, our CUDA graph alone with Hugging Face's "
+     "own kernels 27.1, and our full stack 26.1. So on this small GPU the CUDA graph gives most of the per-word gain. On "
+     "the right, the first word for a VGA photo: ours takes 169 milliseconds, while the graph-only approaches stay around "
+     "235, and llama.cpp needs 457. So on the edge, our custom kernels mainly add the first-word gain and 10 percent lower "
+     "energy. vLLM could not run on this board: its build for this JetPack has no kernels for the Orin's GPU."),
+    ("Results: ablation and profiling",
+     "The ablation adds one optimization at a time. On the left is the speed-up per word on three GPUs. The CUDA graph is "
+     "the biggest single step everywhere. Fused kernels and our matrix-vector kernel add a lot on the datacenter GPUs and "
+     "little on the Jetson, because there our kernels already read memory at the board's limit. On the right is the "
+     "Jetson's first word, step by step: the fused prefill, the fused vision encoder and GPU preprocessing take it from "
+     "244 down to 171 milliseconds. Profiling showed two more things. Hugging Face issues 22,644 kernel launches for one "
+     "answer; we issue 31. And the 4-bit kernel was compute-bound on eight SMs; an exact fix took it from 13.5 to 10.4 "
+     "milliseconds per word."),
+    ("Results: quantization trade-offs",
+     "Quantization changes the weights, so we present it as trade-offs. On the left is the time per word on the Jetson: "
+     "INT8 halves it, and INT4 with GPTQ reaches 10.3 milliseconds, on par with llama.cpp's 4-bit model. On the right is "
+     "memory: INT8 everywhere needs only 2.2 gigabytes, below Hugging Face's 3.3. The badges show the accuracy change "
+     "against Hugging Face: all within half a point, and none is statistically significant. Plain 4-bit rounding did lose "
+     "accuracy, and GPTQ fixed that without any retraining."),
+    ("Demo",
+     "Our demo replays real answers at the exact times they were measured on the Jetson: eight real images, from a tiny "
+     "icon to a 35-megapixel photo, with Hugging Face, our BF16 and our INT8 side by side. In this frame our INT8 has "
+     "already finished, with the same answer as Hugging Face. Over the eight cases, whole answers are 1.46 times faster "
+     "in BF16 at 80 percent of the energy, and 1.79 times faster in INT8 at 59 percent."),
+    ("Takeaways and future scope",
+     "To conclude, four takeaways. First, measure before optimizing: at batch one the GPU waits for launches, and a CUDA "
+     "graph alone gives 1.3 to 2.1 times. Second, our kernels bring every GPU to 1.1 to 1.2 times its memory floor, "
+     "without changing the answers. Third, eight SMs change the bottleneck: on the edge, the 4-bit kernel and the vision "
+     "encoder are compute-bound, which only profiling on the board revealed. Fourth, GPTQ gives 4-bit weights without "
+     "retraining, four times faster than Hugging Face. We also learned to measure quality and memory, not just speed: "
+     "measuring memory exposed a bug in our own runtime. In the future we want a 4-bit prompt pass, less vision "
+     "arithmetic on small GPUs, multi-stream serving, and newer edge GPUs. Thank you."),
+]
+assert len(SCRIPT) == len(prs.slides), (len(SCRIPT), len(prs.slides))
+WPM = 140
+lines, t = [], 0.0
+for i, (sl, (name, words)) in enumerate(zip(prs.slides, SCRIPT), 1):
+    notes(sl, words)
+    n = len(words.split())
+    t0, t = t, t + n / WPM * 60
+    lines.append(f"## Slide {i}: {name} ({int(t0 // 60)}:{int(t0 % 60):02d}–{int(t // 60)}:{int(t % 60):02d}, {n} words)\n\n"
+                 f"{words}\n")
+total_words = sum(len(w.split()) for _, w in SCRIPT)
+(OUT.parent / "script.md").write_text(
+    "# Final presentation: spoken script\n\n"
+    f"The exact words of the speaker notes in `{OUT.name}`, one speaker. {total_words} words: about "
+    f"{total_words / WPM:.1f} minutes at {WPM} words per minute, under the 10-minute limit. Generated by "
+    "`presentations/final/build_deck.py`; edit the text there and rebuild, so notes and script stay identical.\n\n"
+    "Recording tips: advance the slide at each heading; pause for a moment on each big number; keep the slide on screen "
+    "while speaking (the video may be paused on any slide). Optional: a 15-second clip of "
+    "`presentations/demo/LFM2.5-VL_demo_Jetson_OrinNX_MAXN.mp4` on slide 9 still fits.\n\n" + "\n".join(lines))
+print(f"script: {total_words} words, {total_words / WPM:.1f} min at {WPM} wpm")
+
 prs.save(OUT)
 print("deck ->", OUT, f"({N[0]} slides)")
