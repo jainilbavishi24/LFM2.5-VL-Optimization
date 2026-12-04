@@ -20,6 +20,7 @@ out GEMM, residual add, LayerNorm, fc1 GEMM, GELU, fc2 GEMM, residual add. Here:
     from lfm2opt.vision import patch_vision_tower; patch_vision_tower(net)
 """
 
+import gc
 import os
 
 import torch
@@ -31,6 +32,7 @@ from .kernels import vision_ext
 
 
 class FusedSiglip2Encoder:
+    @torch.no_grad()  # merged weights must not record autograd (it would keep HF's originals alive)
     def __init__(self, vt, attn: str = "flash_varlen", gelu_epilogue: bool = True, fuse_ln: bool = True,
                  int8: bool = False, drop_bf16: bool = False, graphs: bool | None = None):
         """attn: "flash_varlen" (default) / "cudnn_varlen": padding-free runs on the flash / cuDNN kernel without a mask;
@@ -59,6 +61,7 @@ class FusedSiglip2Encoder:
                     lin.weight = torch.nn.Parameter(p["wqkv"][r:r + n], requires_grad=False)
                     lin.bias = torch.nn.Parameter(p["bqkv"][r:r + n], requires_grad=False)
                     r += n
+            gc.collect()  # the replaced weights sit in reference cycles: free them now
             torch.cuda.empty_cache()
         self.ext = vision_ext() if fuse_ln else None
         self.int8 = int8
@@ -86,6 +89,7 @@ class FusedSiglip2Encoder:
                     a, m = layer.self_attn, layer.mlp
                     for lin in (a.q_proj, a.k_proj, a.v_proj, a.out_proj, m.fc1, m.fc2):
                         lin.weight = torch.nn.Parameter(lin.weight.new_empty(0), requires_grad=False)
+            gc.collect()
             torch.cuda.empty_cache()
 
     def _add_ln(self, h, y, ln, x):

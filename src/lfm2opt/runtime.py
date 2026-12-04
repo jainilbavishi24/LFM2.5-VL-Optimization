@@ -13,6 +13,7 @@ The math is the same as transformers' modeling_lfm2.py (eager path); only the ca
 kernel (plain matmul-softmax-matmul over the static cache instead of SDPA) differ.
 """
 
+import gc
 import os
 
 import torch
@@ -63,7 +64,12 @@ class StaticDecoder:
         self.gemv = gemv  # fused path, batch 1: "cublas" (F.linear), "bf16" (our GEMV), "int8" / "int4" (O6: weight-only)
         self.trace = None  # a list -> generate() appends a CUDA event per token (demo/record.py); no host sync
         if fused:
-            self._prepare_fused()
+            # no autograd here: HF's weights are Parameters with requires_grad, so a torch.cat of them would record
+            # a graph whose AccumulateGrad nodes keep the original weights alive next to the merged copy (~1.1 GB)
+            with torch.no_grad():
+                self._prepare_fused()
+            gc.collect()
+            torch.cuda.empty_cache()
 
     # ---------------------------------------------------------------- buffers + one decode step (graph body)
     def _alloc(self, B: int, max_len: int, max_new: int):
