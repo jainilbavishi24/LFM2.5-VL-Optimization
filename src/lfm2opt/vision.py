@@ -51,6 +51,15 @@ class FusedSiglip2Encoder:
                 ln1=layer.layer_norm1, ln2=layer.layer_norm2,
                 w1=layer.mlp.fc1.weight, b1=layer.mlp.fc1.bias, w2=layer.mlp.fc2.weight, b2=layer.mlp.fc2.bias,
             ))
+        if not int8:  # HF's q/k/v become views of the merged q|k|v (same bytes): one copy instead of two (~0.2 GB)
+            for layer, p in zip(vt.encoder.layers, self.layers):
+                a, r = layer.self_attn, 0
+                for lin in (a.q_proj, a.k_proj, a.v_proj):
+                    n = lin.weight.shape[0]
+                    lin.weight = torch.nn.Parameter(p["wqkv"][r:r + n], requires_grad=False)
+                    lin.bias = torch.nn.Parameter(p["bqkv"][r:r + n], requires_grad=False)
+                    r += n
+            torch.cuda.empty_cache()
         self.ext = vision_ext() if fuse_ln else None
         self.int8 = int8
         if graphs is None:

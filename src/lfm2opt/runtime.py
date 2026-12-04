@@ -154,8 +154,11 @@ class StaticDecoder:
             if self.is_attn[i]:
                 a = layer.self_attn
                 self.w_qkv[i] = torch.cat([a.q_proj.weight, a.k_proj.weight, a.v_proj.weight], 0).contiguous()
+                self._share(self.w_qkv[i], [a.q_proj, a.k_proj, a.v_proj])
             f = layer.feed_forward
             self.w_13[i] = torch.cat([f.w1.weight, f.w3.weight], 0).contiguous()
+            self._share(self.w_13[i], [f.w1, f.w3])
+        torch.cuda.empty_cache()
         self.norm_w = [l.operator_norm.weight for l in self.layers] + [self.lm.embedding_norm.weight]
         # every decode GEMV weight, by key; O6 replaces them by INT8 + per-row scale
         self.lin = {}
@@ -196,6 +199,18 @@ class StaticDecoder:
             if self.drop_bf16:
                 self._drop_bf16()
             torch.cuda.empty_cache()
+
+    @staticmethod
+    def _share(merged, mods):
+        """Point each HF module's weight at its rows of the merged matrix (a contiguous view, same bytes), so the
+        model holds one copy instead of two (~1.15 GB less in BF16). HF's own forward (prefill, large batches) keeps
+        working on the views."""
+        r = 0
+        for m in mods:
+            n = m.weight.shape[0]
+            m.weight = torch.nn.Parameter(merged[r:r + n], requires_grad=False)
+            r += n
+        assert r == merged.shape[0]
 
     def _drop_bf16(self):
         """Free the BF16 weights that the INT8 runtime no longer reads (edge memory footprint): the merged q|k|v and

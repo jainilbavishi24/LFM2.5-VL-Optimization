@@ -38,7 +38,8 @@ def main():
     from vllm import LLM, SamplingParams
 
     gpu = torch.cuda.get_device_name(0)
-    run_id = f"{datetime.now():%Y%m%d-%H%M%S}_{gpu.replace('NVIDIA ', '').replace(' ', '')}_{args.tag}"
+    short = "Orin" if gpu.startswith("Orin") else gpu.replace('NVIDIA ', '').replace(' ', '')
+    run_id = f"{datetime.now():%Y%m%d-%H%M%S}_{short}_{args.tag}"
     out_dir = ROOT / "results" / "raw" / run_id
     out_dir.mkdir(parents=True, exist_ok=True)
     print(f"[vllm] {run_id}: vllm {vllm.__version__}, torch {torch.__version__}, {gpu}")
@@ -78,7 +79,8 @@ def main():
             walls[n] = statistics.median(times)
             row = dict(engine="vllm", workload=wname, gen=n, prompt_tokens=len(o.prompt_token_ids),
                        out_tokens=len(o.outputs[0].token_ids), wall_ms_median=walls[n] * 1e3,
-                       wall_ms_all=[t * 1e3 for t in times], energy=energy, text=o.outputs[0].text[:300])
+                       wall_ms_all=[t * 1e3 for t in times], energy=energy,
+                       energy_j_per_run=(energy.get("energy_j") or 0) / args.repeats, text=o.outputs[0].text[:300])
             rows.append(row)
             print(f"[vllm]   {wname:9s} gen={n:<4d} prompt={row['prompt_tokens']:<5d} wall={row['wall_ms_median']:9.1f} ms")
         if 1 in walls:
