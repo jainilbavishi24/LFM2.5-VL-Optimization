@@ -3,10 +3,12 @@ runs of the first optimization night). Time per output token (text), first token
 energy per token. Means over all runs of a tag.
 
     python benchmarks/ablation_table.py            # markdown to stdout
+    JETSON_ABLATION_TAG=jetson_study python benchmarks/ablation_table.py   # another Jetson ablation run
 """
 
 import csv
 import glob
+import os
 from pathlib import Path
 
 RAW = Path(__file__).resolve().parents[1] / "results" / "raw"
@@ -28,7 +30,7 @@ GPUS = {
                                                       ("o2_fused_nohooks_full", "fused"), ("o2g_fused_gemv_nohooks_full", "fused_gemv"),
                                                       None, None, ("final_stack_r*", "fused_gemv_pf_vfused"), None]),
     "L40S": ("L40S", ablation_runs("L40S", "l40")),
-    "Jetson Orin NX (40 W)": ("Orin", ablation_runs("Orin", "jetson")),
+    "Jetson Orin NX (40 W)": ("Orin", ablation_runs("Orin", os.environ.get("JETSON_ABLATION_TAG", "jetson"))),
 }
 
 

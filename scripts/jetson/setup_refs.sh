@@ -41,6 +41,11 @@ step_vllm() {
     [[ -x "$ROOT/.venv-vllm/bin/python" ]] || "$UV" venv -q "$ROOT/.venv-vllm" --python 3.12
     "$UV" pip install -q -p "$ROOT/.venv-vllm" --index-url "$MIRROR" --extra-index-url https://pypi.org/simple \
         --index-strategy unsafe-best-match "vllm==$VLLM_VERSION" pynvml pillow
+    # the mirror's vLLM 0.20 wheel declares no torch version but is built against torch 2.10 (its _C.abi3.so needs
+    # c10::MessageLogger(const char*, int, int, bool) and the at::Tag overload of torch::Library::_def): the resolver
+    # picks torch 2.15 from PyPI otherwise, and the import fails with an undefined symbol
+    "$UV" pip install -q -p "$ROOT/.venv-vllm" --no-deps --reinstall-package torch --reinstall-package triton \
+        --index-url https://download.pytorch.org/whl/cu130 "torch==2.10.0+cu130" "triton==3.5.1"
     "$ROOT/.venv-vllm/bin/python" -c "import torch, vllm; print('vllm', vllm.__version__, 'torch', torch.__version__, torch.cuda.is_available())"
 }
 

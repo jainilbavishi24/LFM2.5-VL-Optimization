@@ -195,6 +195,15 @@ def test_w8(M, K, N, bias, gelu):
           f"rel err {e_ours:.3e} (cuBLAS on dequantized W {e_cub:.3e})")
 
 
+def int_mm_ms(xq, wq):
+    """PyTorch's own INT8 GEMM (cuBLASLt), for reference only: some shapes are not supported on every GPU / cuBLAS
+    (Jetson Orin: N = 4304, the vision MLP, which our kernel pads to 4352) -> nan instead of aborting the run."""
+    try:
+        return cuda_ms(lambda: torch._int_mm(xq, wq.t()))
+    except RuntimeError:
+        return float("nan")
+
+
 def cuda_ms(fn, repeats=30):
     for _ in range(3):
         fn()
@@ -233,7 +242,7 @@ def speed():
             y = torch.empty(M, N, device=dev, dtype=bf)
             r = dict(
                 cublas=cuda_ms(lambda: torch._addmm_activation(b, x, w.t(), use_gelu=True) if gelu else F.linear(x, w, b)),
-                int_mm=cuda_ms(lambda: torch._int_mm(xq, wq.t())) if M > 16 else float("nan"),
+                int_mm=int_mm_ms(xq, wq) if M > 16 else float("nan"),
                 i8=cuda_ms(lambda: E.gemm_i8(xq, sx, wq, sw, b, y, gelu)),
                 quant=cuda_ms(lambda: quantize_rows(x)) if K <= 2048 else float("nan"),
                 w8=cuda_ms(lambda: E.gemm_w8(x, wq, sw, b, y, gelu)),
