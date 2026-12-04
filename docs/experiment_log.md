@@ -40,7 +40,7 @@ Entry template:
 
 **Result: ablation** (`*_Orin_jetson_study_ablation*`): graph 42.3 → 27.2 ms (−18 % J); fused kernels 25.8; our GEMV 26.3 ms but −7 % J vs cuBLAS (0.606 vs 0.654); first word 640×480 / 1080p: fused prefill 210 / 1,696, fused vision 181 / 1,464, GPU preprocessing 171 / 1,422 ms; vision-encoder graph no effect end to end.
 
-**Result: sweeps.** Time per word flat from 32 to 512 words (HF ~42, ours ~25.5, INT4 ~10.2 ms). First-word gain 1.48× / 1.36× / 1.30× at 640×480 / 1280×720 / 1080p. Batch 1 → 8 (text, 128 words): ours BF16 step stays ~26 ms, 39 → 307 words/s; INT8 step grows 13.3 → 37.1 ms (216 words/s at batch 8): on 8 SMs the int8 → float conversion per row makes INT8 the single-stream choice, BF16 the multi-stream one.
+**Result: sweeps.** Time per word flat from 32 to 512 words (HF ~42, ours ~25.5, INT4 ~10.2 ms). First-word gain 1.48× / 1.36× / 1.30× at 640×480 / 1280×720 / 1080p. Batch 1 → 8 (text, 128 words): ours BF16 step stays ~26 ms, 39 → 307 words/s; INT8 step grows 13.3 → 37.1 ms (216 words/s at batch 8): the weights are read once per step, but the multiply-adds grow with the batch and our INT8 GEMV does them on the CUDA cores, compute-bound on 8 SMs, while BF16 at batch ≥ 8 runs on cuBLAS's tensor-core GEMM: INT8 is the single-stream choice, BF16 the multi-stream one.
 
 **Result: GEMV microbenchmark** (`*_Orin_jetson_study_gemv.txt`): ours BF16 90–93 GB/s on the large shapes (cuBLAS 80–90), INT8 84–93 GB/s, INT4 44–66 GB/s (compute-bound, as ncu showed on Nov 17). The first shape (qkv) runs slower than on Nov 17 (207 vs 137 µs): the GPU clock is not locked in the 40 W mode and still ramps up at the start.
 

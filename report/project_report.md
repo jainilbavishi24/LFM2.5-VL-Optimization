@@ -639,8 +639,9 @@ multiplications dominate, and on 8 SMs they are compute-bound.
 | Ours INT8 | 13.3 / 75 | 14.3 / 140 | 19.3 / 207 | 37.1 / 216 |
 
 - **BF16:** batching is almost free, because all requests share one weight read: 307 words/s at batch 8.
-- **INT8:** its step time grows with the batch, because the int8 → float conversion is repeated for every row on only
-  8 SMs.
+- **INT8:** its step time grows with the batch. Each weight is still read and converted once per step, but the
+  multiply-adds grow with the batch, and our INT8 kernel does them on the CUDA cores; on 8 SMs that arithmetic becomes
+  the limit. BF16 at batch ≥ 8 switches to cuBLAS's tensor-core GEMM, which absorbs the extra math.
 - **Implication:** INT8 is the choice for a single stream; BF16 is better for several streams (for example several
   cameras).
 - **On the Blackwell**, batched decode (640×480) reaches 2,929 words/s at batch 4 (HF 1,039) and ~5,900 at batch 16

@@ -228,8 +228,9 @@ significant (README, `results/eval/*_l40_*fullsize`). The fanless Jetson runs th
   INT8 tensor cores save on this small GPU (section 6).
 - **Batch size:** in BF16, serving several requests at once is almost free: the step time stays ~26 ms from batch 1 to
   batch 8, so throughput grows 39 → 307 words/s. HF scales the same way, from a 1.7× slower step. INT8 is fastest at
-  batch 1–2, but its step time grows with the batch (37 ms at batch 8): the int8→float conversion is repeated per
-  row on only 8 SMs. **For several streams at once (e.g. cameras), BF16 is the better choice on this board.**
+  batch 1–2, but its step time grows with the batch (37 ms at batch 8): the weights are still read once per step,
+  but the multiply-adds grow with the batch, and our INT8 kernel does them on the CUDA cores; on 8 SMs that
+  arithmetic becomes the limit. BF16 at batch ≥ 8 runs on cuBLAS's tensor-core GEMM, which absorbs it. **For several streams at once (e.g. cameras), BF16 is the better choice on this board.**
 
 ## 6. Kernel level
 
