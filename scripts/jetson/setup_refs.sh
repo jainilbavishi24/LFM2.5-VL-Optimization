@@ -37,15 +37,19 @@ step_gguf() {
 }
 
 step_vllm() {
-    # own venv: vLLM's aarch64/cu130 wheel from the Jetson AI Lab mirror brings the torch build it was made for
-    [[ -x "$ROOT/.venv-vllm/bin/python" ]] || "$UV" venv -q "$ROOT/.venv-vllm" --python 3.12
-    "$UV" pip install -q -p "$ROOT/.venv-vllm" --index-url "$MIRROR" --extra-index-url https://pypi.org/simple \
+    # own venv (vLLM pins its own stack). The mirror's vLLM 0.20 wheel declares no torch version but is built against
+    # torch 2.10 (its _C.abi3.so needs c10::MessageLogger(const char*, int, int, bool) and the at::Tag overload of
+    # torch::Library::_def): left alone, the resolver takes torch 2.15 from PyPI and the import fails with an
+    # undefined symbol. So: torch 2.10 + its CUDA 13.0 libraries first, then vLLM with torch held by a constraint.
+    local V="${ROOT:?}/.venv-vllm"
+    rm -rf "$V"
+    "$UV" venv -q "$V" --python 3.12
+    echo "torch==2.10.0+cu130" > "$EXT/vllm_constraints.txt"
+    "$UV" pip install -q -p "$V" --index-url https://download.pytorch.org/whl/cu130 "torch==2.10.0+cu130"
+    "$UV" pip install -q -p "$V" -c "$EXT/vllm_constraints.txt" --index-url "$MIRROR" \
+        --extra-index-url https://download.pytorch.org/whl/cu130 --extra-index-url https://pypi.org/simple \
         --index-strategy unsafe-best-match "vllm==$VLLM_VERSION" pynvml pillow
-    # the mirror's vLLM 0.20 wheel declares no torch version but is built against torch 2.10 (its _C.abi3.so needs
-    # c10::MessageLogger(const char*, int, int, bool) and the at::Tag overload of torch::Library::_def): the resolver
-    # picks torch 2.15 from PyPI otherwise, and the import fails with an undefined symbol
-    "$UV" pip install -q -p "$ROOT/.venv-vllm" --no-deps --reinstall-package torch --reinstall-package triton \
-        --index-url https://download.pytorch.org/whl/cu130 "torch==2.10.0+cu130" "triton==3.5.1"
+    "$UV" pip check -p "$V" | tail -3
     "$ROOT/.venv-vllm/bin/python" -c "import torch, vllm; print('vllm', vllm.__version__, 'torch', torch.__version__, torch.cuda.is_available())"
 }
 
