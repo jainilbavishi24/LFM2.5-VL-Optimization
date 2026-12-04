@@ -61,3 +61,8 @@ docs/private/
 demo/fonts/
 results/demo/*/images/
 presentations/demo/
+
+# personal study material (kept locally, not in the repository)
+docs/study_guide.md
+docs/after_eval2.md
+docs/pdf/
