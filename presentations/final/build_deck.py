@@ -386,35 +386,92 @@ notes(sl, "Where we stand against existing work. Everyone uses CUDA graphs for d
           "Flash-Decoding, GPTQ and the quantization literature listed at the bottom.")
 
 # ----------------------------------------------------------------------------------------------- 4 method
+def stacked(sl, x, y, w, h, cats, series, colors, title, size=11):
+    """Horizontal stacked bars (one bar per category, one segment per series), values printed in the segments."""
+    cd = CategoryChartData()
+    cd.categories = cats
+    for name, vals in series:
+        cd.add_series(name, vals)
+    ch = sl.shapes.add_chart(XL_CHART_TYPE.BAR_STACKED, Inches(x), Inches(y), Inches(w), Inches(h), cd).chart
+    ch.has_legend = True
+    ch.legend.position = XL_LEGEND_POSITION.BOTTOM
+    ch.legend.include_in_layout = False
+    ch.legend.font.size = Pt(size - 1)
+    ch.has_title = True
+    ch.chart_title.text_frame.text = title
+    tp = ch.chart_title.text_frame.paragraphs[0]
+    tp.runs[0].font.size = Pt(12)
+    tp.runs[0].font.bold = True
+    tp.runs[0].font.color.rgb = rgb(INK)
+    ch.value_axis.has_major_gridlines = True
+    ch.value_axis.major_gridlines.format.line.color.rgb = rgb("E3E8EA")
+    ch.value_axis.tick_labels.font.size = Pt(size - 2)
+    ch.value_axis.tick_labels.font.color.rgb = rgb(MUTED)
+    ch.category_axis.tick_labels.font.size = Pt(size + 1)
+    ch.category_axis.reverse_order = True
+    plot = ch.plots[0]
+    plot.gap_width = 45
+    plot.overlap = 100
+    for s_, c in zip(plot.series, colors):
+        s_.format.fill.solid()
+        s_.format.fill.fore_color.rgb = rgb(c)
+        s_.data_labels.show_value = True
+        s_.data_labels.number_format = "#,##0"
+        s_.data_labels.number_format_is_linked = False
+        s_.data_labels.font.size = Pt(size - 1)
+        s_.data_labels.font.color.rgb = rgb(WHITE)
+    plot.series[0].data_labels.show_value = False  # thin first segment: its value is in the stage box above
+    return ch
+
+
+PH = {}  # Jetson per-stage times (phases on), 1080p: results/raw/*_Orin_jetson_study_phases_{hf,ours}
+for tag in ("hf", "ours"):
+    d = sorted(RAW.glob(f"*_Orin_jetson_study_phases_{tag}"))[-1]
+    r = next(r for r in csv.DictReader(open(d / "summary.csv")) if r["workload"] == "img_fhd")
+    v = {k: float(r[k]) for k in ("preprocess_ms", "ttft_ms", "vision_ms", "projector_ms")}
+    v["rest"] = v["ttft_ms"] - v["vision_ms"]          # projector + prompt pass + first word step
+    v["prefill"] = float(r["lm_prefill_ms"]) if r["lm_prefill_ms"] not in ("", "None") else (
+        v["ttft_ms"] - v["vision_ms"] - v["projector_ms"] - (ours if tag == "ours" else hf))
+    PH[tag] = v
+
 sl = slide("Method", "One Fix per Measured Bottleneck")
-stages = [("Image prep", "GPU kernels, bit-exact", "25–63 → 3.9 ms"),
-          ("Vision encoder", "padding-free attention", "77 → 54 ms"),
-          ("Read the prompt", "fused prefill", "37 → 31 ms"),
-          ("Write each word", "CUDA graph + 13 fused kernels + our GEMV", "3.83 → 2.07 ms")]
+stages = [("Image prep", "GPU kernels, bit-exact", "25–63 → 3.9 ms",
+           f"{PH['hf']['preprocess_ms']:.0f} → {PH['ours']['preprocess_ms']:.0f} ms"),
+          ("Vision encoder", "padding-free attention", "77 → 54 ms",
+           f"{PH['hf']['vision_ms']:,.0f} → {PH['ours']['vision_ms']:,.0f} ms"),
+          ("Read the prompt", "fused prefill", "37 → 31 ms",
+           f"{PH['hf']['prefill']:.0f} → {PH['ours']['prefill']:.0f} ms"),
+          ("Write each word", "CUDA graph + 13 fused kernels + our GEMV", "3.83 → 2.07 ms", f"{hf:.1f} → {ours:.1f} ms")]
 w, gap = 2.75, 0.37
-for i, (name, fix, res) in enumerate(stages):
+for i, (name, fix, rb, rj) in enumerate(stages):
     x = 0.6 + i * (w + gap)
-    box(sl, x, 1.5, w, 0.62, fill=TEAL)
-    text(sl, x + 0.1, 1.5, w - 0.2, 0.62, f"{i + 1}  {name}", size=16, bold=True, color=WHITE, anchor=MSO_ANCHOR.MIDDLE,
+    box(sl, x, 1.45, w, 0.58, fill=TEAL)
+    text(sl, x + 0.1, 1.45, w - 0.2, 0.58, f"{i + 1}  {name}", size=16, bold=True, color=WHITE, anchor=MSO_ANCHOR.MIDDLE,
          align=PP_ALIGN.CENTER)
-    box(sl, x, 2.2, w, 1.95)
-    text(sl, x + 0.15, 2.35, w - 0.3, 0.75, fix, size=14, color=TEAL, bold=True, align=PP_ALIGN.CENTER)
-    text(sl, x + 0.15, 3.2, w - 0.3, 0.7, res, size=24, bold=True, font=HEAD, color=ORANGE, align=PP_ALIGN.CENTER)
+    box(sl, x, 2.1, w, 2.05)
+    text(sl, x + 0.15, 2.2, w - 0.3, 0.62, fix, size=13, color=TEAL, bold=True, align=PP_ALIGN.CENTER)
+    text(sl, x + 0.15, 2.83, w - 0.3, 0.25, "BLACKWELL", size=9.5, bold=True, color=MUTED, align=PP_ALIGN.CENTER)
+    text(sl, x + 0.15, 3.03, w - 0.3, 0.45, rb, size=19, bold=True, font=HEAD, color=BLUE, align=PP_ALIGN.CENTER)
+    text(sl, x + 0.15, 3.45, w - 0.3, 0.25, "JETSON ORIN NX", size=9.5, bold=True, color=MUTED, align=PP_ALIGN.CENTER)
+    text(sl, x + 0.15, 3.65, w - 0.3, 0.45, rj, size=19, bold=True, font=HEAD, color=ORANGE, align=PP_ALIGN.CENTER)
     if i < 3:
-        arrow(sl, x + w + 0.03, 1.62, 0.31, 0.38)
-bars(sl, 0.5, 4.35, 6.3, 2.05, ["HF", "ours"], [("kernels per word", [703, 123])], [GRAY],
-     title="Kernel launches per word", fmt="0", size=11, point_colors=[BLUE, ORANGE])
-box(sl, 7.2, 4.5, 5.5, 1.75, fill="F4F6F7")
-text(sl, 7.45, 4.6, 5.1, 1.6, [[("Lossless BF16", {"bold": True, "color": TEAL, "size": 16})],
-                               [("109 kernel tests · word-by-word checks vs HF", {"size": 13})],
-                               [("Extension (changes weights)", {"bold": True, "color": GOLD, "size": 16})],
-                               [("INT8 · INT8 everywhere · INT4 GPTQ", {"size": 13})]], size=13)
-footnote(sl, "RTX PRO 5000 Blackwell; 1080p image for stages 1–3, text prompt for stage 4.", y=6.55)
-notes(sl, "Our method: measure, then one targeted fix per bottleneck along the pipeline. Image preprocessing moves to "
-          "two GPU kernels with bit-identical output. The vision encoder skips padding in attention. The prompt runs "
-          "through fused kernels. And each word is one CUDA graph replay of 13 fused kernels plus our own matrix-vector "
-          "kernel, cutting launches from 703 to 123 per word. All of this is lossless BF16; quantization is a separate "
-          "extension because it changes the weights.")
+        arrow(sl, x + w + 0.03, 1.55, 0.31, 0.38)
+bars(sl, 0.5, 4.3, 4.6, 2.15, ["HF", "ours"], [("kernels per word", [703, 123])], [GRAY],
+     title="Kernels per word (ours: 1 CUDA graph)", fmt="0", size=10, point_colors=[BLUE, ORANGE])
+stacked(sl, 5.3, 4.25, 7.5, 2.3, ["HF", "ours"],
+        [("image prep", [PH["hf"]["preprocess_ms"], PH["ours"]["preprocess_ms"]]),
+         ("vision encoder", [PH["hf"]["vision_ms"], PH["ours"]["vision_ms"]]),
+         ("prompt + first word", [PH["hf"]["rest"], PH["ours"]["rest"]])],
+        ["7D8B91", TEAL, ORANGE], "Jetson: first word for a 1080p photo (ms)")
+footnote(sl, "All lossless BF16 (109 kernel tests). Blackwell: 1080p, text prompt for stage 4. Jetson: 1080p, 40 W, "
+             "stage timers on; our fused prompt pass = first word − vision − projector − one word step.", y=6.55)
+notes(sl, "Our method: measure, then one targeted fix per bottleneck along the pipeline, shown for the Blackwell and the "
+          "Jetson. Image preprocessing moves to two GPU kernels with bit-identical output: on the Jetson's Arm CPU it took "
+          "58 milliseconds for a full-HD photo, on the GPU 17. The vision encoder skips padding in attention: 1.13 "
+          "seconds down to 0.90 on the Jetson. The prompt runs through fused kernels. And each word is one CUDA graph "
+          "replay of our fused kernels and matrix-vector kernel, 703 kernels down to 123: 41.9 down to 26.1 milliseconds "
+          "per word on the Jetson. The chart on the right shows where the Jetson's first word goes: the vision encoder "
+          "dominates, which is why the first-word gain on the board is smaller than per word.")
 
 # ----------------------------------------------------------------------------------------------- 5 five GPUs
 sl = slide("Results 1 · lossless BF16", "Faster on Five GPUs, Near Each Memory Floor")

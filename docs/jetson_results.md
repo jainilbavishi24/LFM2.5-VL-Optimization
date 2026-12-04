@@ -115,6 +115,7 @@ with an undefined symbol, so its environment pins PyTorch 2.10.0+cu130 (`scripts
 - **+ GPU preprocessing:** 181 → 171 ms and 1,464 → 1,422 ms.
 - **+ vision-encoder CUDA graph:** no measurable effect here (1,422 → 1,422 ms). The encoder alone gets 1.00–1.07×
   faster (bit-identical; `tests/check_vision_graph.py`), but on 8 SMs it is limited by arithmetic, not by launches.
+- **Per stage, 1080p photo** (stage timers on, `results/raw/20261205-001*_Orin_jetson_study_phases_*`): image preprocessing 58 → 17 ms, vision encoder 1,129 → 902 ms, prompt pass 560 → ~424 ms (ours derived: first word − vision − projector − one word step, our fused prompt pass is not hooked). The vision encoder is two thirds of the first word.
 - **Peak memory stays at 3.3–3.4 GB for the whole stack** (HF: 3.26 GB), see section 7.
 
 ## 4. Quantization and answer quality on the board

@@ -1,0 +1,3 @@
+variant,workload,batch_size,gen_len,dtype,tiles,image_tokens,prompt_tokens,preprocess_ms,wall_ms,ttft_ms,vision_ms,projector_ms,lm_prefill_ms,tpot_ms,decode_tok_s,decode_step_host_ms,decode_step_gpu_ms,energy_run_j,decode_j_per_tok,decode_dyn_j_per_tok,power_avg_w,sm_clock_min_mhz,peak_mem_gb
+baseline,img_fhd,1,1,bf16,9,2300,2327,58.33664300007513,1744.2207040003268,1744.2207040003268,1128.96728515625,12.274176001548767,560.16943359375,,,,,48.18065983006416,,,27.602119314285712,1173.0,3.2574992179870605
+baseline,img_small,1,1,bf16,1,234,252,14.13299699925119,237.35192000458483,237.35192000458483,125.3056640625,1.147007942199707,83.13603210449219,,,,,5.272235041001916,,,21.836643555555554,1173.0,3.0238242149353027
