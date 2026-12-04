@@ -75,7 +75,7 @@ What the table shows:
   Text-only first word: llama.cpp 36.7 ms, ours 44.7 ms. Our INT4 variant still reads the prompt with BF16 weights.
   For an 18-token prompt that pass is also bound by weight reads, so 4-bit weights there would help (section 9).
   With an image, ours is 2.6× faster: 167 against 436 ms at 640×480.
-- **vLLM:** see section 2.1.
+- **vLLM** could not run on the Orin with this software stack (section 2.1).
 
 ### 2.1 vLLM
 
@@ -84,7 +84,7 @@ no PyTorch version but is compiled against PyTorch 2.10. With the 2.15 build its
 with an undefined symbol, so its environment pins PyTorch 2.10.0+cu130 (`scripts/jetson/setup_refs.sh`).
 
 <!-- auto:vllm_note -->
-(vLLM runs pending)
+**Result: vLLM does not run on the Orin with this stack.** After the PyTorch pin, plus the `xgrammar`, `torchvision` and FlashInfer version fixes, the engine fails at start-up with "no kernel image is available for execution on the device". `cuobjdump` on `vllm/_C.abi3.so` lists 40 kernels for sm_120 (Blackwell), 32 for sm_110 (Jetson Thor), and only 11 for sm_80, the family the Orin's sm_87 can run: the CUDA 13 build targets Thor. Orin builds exist only for JetPack 6 (CUDA 12.6, Python 3.10). Their installation did not resolve on our JetPack 7.2 board, and their PyTorch expects JetPack 6's CUDA 12 system libraries. Building vLLM from source for sm_87 on the fanless board was out of scope. For reference, on the RTX PRO 5000 Blackwell vLLM 0.31 needs 2.36 ms per word (3.8 ms without CUDA graphs) against our 2.07.
 <!-- /auto:vllm_note -->
 
 ## 3. Ablation: one optimization at a time

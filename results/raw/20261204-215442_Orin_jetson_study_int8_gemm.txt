@@ -1,0 +1,76 @@
+[guard] 21:54:42 start at 63 C, limit 85 C: .venv-ref/bin/python tests/test_int8_gemm.py
+/home/gautam/PAA_Project/.venv-ref/lib/python3.12/site-packages/torch/cuda/__init__.py:371: UserWarning: Found GPU0 Orin which is of compute capability (CC) 8.7.
+The following list shows the CCs this version of PyTorch was built for and the hardware CCs it supports:
+- 8.0 which supports hardware CC >=8.0,<9.0 except {8.7}
+- 9.0 which supports hardware CC >=9.0,<10.0
+- 10.0 which supports hardware CC >=10.0,<11.0 except {10.1}
+- 11.0 which supports hardware CC >=11.0,<12.0
+- 12.0 which supports hardware CC >=12.0,<13.0
+  _warn_unsupported_code(d, device_cc, code_ccs)
+PASS  quant_rows 1x2048                            q mismatches 0, scale max|d| 0
+PASS  quant_rows 37x1152                           q mismatches 0, scale max|d| 0
+PASS  quant_rows 2327x2048                         q mismatches 0, scale max|d| 0
+PASS  quant_rows 9216x1152                         q mismatches 0, scale max|d| 0
+PASS  gemm_i8 9216x1152x3456 bias                  max 0 bf16 ulp vs exact reference
+PASS  gemm_i8 9216x1152x4304 bias gelu             max 1 bf16 ulp vs exact reference
+PASS  gemm_i8 2327x2048x16384                      max 0 bf16 ulp vs exact reference
+PASS  gemm_i8 272x2048x3072                        max 0 bf16 ulp vs exact reference
+PASS  gemm_i8 17x2048x2048                         max 0 bf16 ulp vs exact reference
+PASS  gemm_i8 1x1152x1152 bias                     max 0 bf16 ulp vs exact reference
+PASS  gemm_i8 300x1152x1152 bias gelu              max 0 bf16 ulp vs exact reference
+PASS  quant_rows grouped 1x2048                    q mismatches 0, scale max|d| 0
+PASS  quant_rows grouped 37x1152                   q mismatches 0, scale max|d| 0
+PASS  quant_rows grouped 2327x8192                 q mismatches 0, scale max|d| 0
+PASS  quant_rows grouped 9216x4352                 q mismatches 0, scale max|d| 0
+PASS  gemm_i8 grouped 9216x1152x3456 bias          rel err 1.658e-03 (bf16 rounding of the exact result 1.658e-03)
+PASS  gemm_i8 grouped 9216x4352x1152 bias          rel err 1.657e-03 (bf16 rounding of the exact result 1.657e-03)
+PASS  gemm_i8 grouped 2327x8192x2048               rel err 1.659e-03 (bf16 rounding of the exact result 1.659e-03)
+PASS  gemm_i8 grouped 1024x1152x4352 bias gelu     rel err 1.659e-03 (bf16 rounding of the exact result 1.659e-03)
+PASS  gemm_i8 grouped 17x2048x2048                 rel err 1.670e-03 (bf16 rounding of the exact result 1.670e-03)
+PASS  gemm_i8 grouped 1x1152x1152 bias             rel err 1.656e-03 (bf16 rounding of the exact result 1.656e-03)
+PASS  gemm_w8 9216x4304x1152 bias                  rel err 1.655e-03 (cuBLAS on dequantized W 2.100e-03)
+PASS  gemm_w8 2327x8192x2048                       rel err 1.659e-03 (cuBLAS on dequantized W 2.854e-03)
+PASS  gemm_w8 272x8192x2048                        rel err 1.655e-03 (cuBLAS on dequantized W 3.313e-03)
+PASS  gemm_w8 9x2048x6144                          rel err 1.661e-03 (cuBLAS on dequantized W 2.849e-03)
+PASS  gemm_w8 1x2048x2048                          rel err 1.639e-03 (cuBLAS on dequantized W 2.517e-03)
+PASS  gemm_w8 1024x1152x4304 bias gelu             rel err 1.663e-03 (cuBLAS on dequantized W 2.271e-03)
+PASS  gemm_i8_q 9216x1152x4352 bias gelu           q mismatches 0
+PASS  gemm_i8_q 1024x1152x4352 bias gelu           q mismatches 0
+PASS  gemm_i8_q 37x2048x2048                       q mismatches 0
+PASS  add_layernorm_q per row                      q mismatches 0, h equal True
+PASS  add_rmsnorm_q per row                        q mismatches 0, h equal True
+PASS  silu_mul_q per row                           q mismatches 0
+PASS  add_layernorm_q grouped                      q mismatches 0, h equal True
+PASS  add_rmsnorm_q grouped                        q mismatches 0, h equal True
+PASS  silu_mul_q grouped                           q mismatches 0
+
+36/36 passed
+
+== speed, 1080p: ms per GEMM ==
+GEMM                     M x K x N  cuBLAS  int_mm ours i8  +quant ours w8 i8 gain ours g64  +quant  g gain   x
+vision qkv          9216x1152x3456   5.482  17.046   4.150   0.516   8.274   1.32x    7.491   0.416   0.73x  27
+vision out          9216x1152x1152   1.572   5.724   1.347   0.514   2.762   1.17x    2.327   0.422   0.68x  27
+vision fc1+gelu     9216x1152x4304  10.380     nan   5.858   0.508  10.863   1.77x    9.641   0.418   1.08x  27
+vision fc2          9216x4304x1152   9.694  21.030   4.926     nan  10.219   1.97x    7.730   1.404   1.25x  27
+LM attn qkv         2327x2048x3072   2.585     nan   1.658   0.250   3.332   1.56x    2.766   0.233   0.93x   6
+LM attn out         2327x2048x2048   1.399     nan   1.039   0.250   2.235   1.35x    1.836   0.237   0.76x   6
+LM conv in          2327x2048x6144   4.814     nan   3.486   0.251   6.623   1.38x    5.546   0.235   0.87x  10
+LM conv out         2327x2048x2048   1.404     nan   1.051   0.250   2.235   1.34x    1.828   0.239   0.77x  10
+LM w1|w3           2327x2048x16384  11.909     nan   8.617   0.251  17.548   1.38x   14.611   0.235   0.82x  16
+LM w2               2327x8192x2048   9.351     nan   4.048     nan   8.574   2.31x    6.509   0.728   1.44x  16
+per request                        1158.74 1182.61  703.78   53.58 1407.11          1173.38   94.81
+
+== speed, VGA: ms per GEMM ==
+GEMM                     M x K x N  cuBLAS  int_mm ours i8  +quant ours w8 i8 gain ours g64  +quant  g gain   x
+vision qkv          1024x1152x3456   0.578   1.958   0.504   0.105   0.955   1.15x    0.866   0.104   0.67x  27
+vision out          1024x1152x1152   0.238   0.700   0.189   0.105   0.343   1.26x    0.291   0.105   0.82x  27
+vision fc1+gelu     1024x1152x4304   1.059     nan   0.729   0.107   1.243   1.45x    1.100   0.107   0.96x  27
+vision fc2          1024x4304x1152   0.791   2.419   0.553     nan   1.179   1.43x    0.892   0.232   0.89x  27
+LM attn qkv          272x2048x3072   0.741     nan   0.304   0.102   0.555   2.44x    0.459   0.104   1.62x   6
+LM attn out          272x2048x2048   0.517     nan   0.188   0.103   0.384   2.74x    0.316   0.103   1.64x   6
+LM conv in           272x2048x6144   0.671     nan   0.576   0.103   1.071   1.16x    0.879   0.103   0.76x  10
+LM conv out          272x2048x2048   0.518     nan   0.188   0.103   0.384   2.75x    0.318   0.103   1.63x  10
+LM w1|w3            272x2048x16384   1.540     nan   1.355   0.104   2.806   1.14x    2.275   0.104   0.68x  16
+LM w2                272x8192x2048   1.362     nan   0.681     nan   1.394   2.00x    1.046   0.155   1.30x  16
+per request                         137.85  137.09   96.49   13.54  187.84           154.76   22.22
+[guard] 21:55:22 done rc=0, peak 66 C

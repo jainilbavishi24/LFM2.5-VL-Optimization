@@ -15,6 +15,45 @@ Entry template:
 
 ---
 
+## 2026-12-04: the full Jetson study: every reference engine, CUDA graphs only, ablation, sweeps, quality vs llama.cpp; a memory bug found  (Claude)
+**Goal:** feedback after Eval 2: show vLLM, torch.compile and llama.cpp on the Jetson (first word and time per word; llama.cpp 4-bit as the reference for our INT4), and a "CUDA graphs only" baseline, so it is visible what the custom kernels add. Then a complete, documented ablation study on the board.
+
+**Setup:** Jetson Orin NX 16GB, 40 W mode, every job under `scripts/jetson/thermal_guard.sh` (start < 60 °C, stop at 85 °C; peaks 59–79 °C, nothing stopped). New: `scripts/jetson/setup_refs.sh` (llama.cpp a4e5552 built for sm_87 incl. `llama-server`, LiquidAI's GGUFs BF16 / Q8_0 / Q4_0 / Q4_K_M + BF16 projector; vLLM 0.20.0 in `.venv-vllm`), `scripts/jetson/refs.sh` (engines), `scripts/jetson/study.sh` (tests, ablation, sweeps, batch, GEMV, quality, system memory), `benchmarks/ref_llamacpp_server.py` (llama.cpp timed per request like `ref_vllm.py`: wall(1 token) and (wall(128) − wall(1)) / 127, prompt cache off, energy from the INA3221), `benchmarks/eval_llamacpp.py` (llama.cpp on the same benchmark questions), `benchmarks/refs_table.py`, `benchmarks/jetson_report.py` (all figures + tables of **`docs/jetson_results.md`**, the write-up of this study). The board's IP changed (DHCP): 10.1.69.82, host key checked against the old one before connecting (10.1.69.63 was a different machine).
+
+**Result: engines** (`results/raw/20261204-17*_Orin_jetson_refs_*`; time per word / first word 640×480 / 1080p / J per word):
+
+| Engine | ms/word | vs HF | 640×480 | 1080p | J/word |
+|---|---|---|---|---|---|
+| HF transformers | 41.85 | 1.00× | 246 | 1,806 | 0.804 |
+| torch.compile (reduce-overhead) | 30.16 | 1.39× | 249 | 1,829 | 0.670 |
+| llama.cpp BF16 | 29.64 | 1.41× | 457 | 3,222 | 0.710 |
+| our CUDA graph, HF kernels ("graphs only") | 27.06 | 1.55× | 232 | 1,784 | 0.662 |
+| **ours BF16** | **26.07** | **1.60×** | **169** | **1,390** | **0.597** |
+| llama.cpp Q8_0 | 15.90 | 2.63× | 438 | 3,163 | 0.390 |
+| ours INT8 decode / everywhere | 13.44 / 13.43 | 3.11× | 169 / 190 | 1,431 / 1,647 | 0.354 |
+| llama.cpp Q4_K_M | 13.22 | 3.17× | 435 | 3,239 | 0.309 |
+| llama.cpp Q4_0 | 10.56 | 3.96× | 436 | 3,163 | 0.250 |
+| **ours INT4 GPTQ** | **10.30** | **4.06×** | 168 | 1,458 | 0.263 |
+
+- On the Orin the CUDA graph is most of the per-word gain (1.55×; the graph alone is at 1.18× the 22.9 ms memory floor). The custom kernels add 1.04× per word and −10 % energy per word on top, and the whole first-word gain (232 → 169 ms at 640×480): what "graphs only" (ours or torch.compile) leaves to HF.
+- llama.cpp: same prompt token counts as HF / ours (18 / 252 / 2,327), but its image path is slow on this GPU (prompt eval ~1.2 ms per token): first word 2.3–2.7× ours. Q4_0 per word is on par with our INT4 (10.56 vs 10.30); its text-only first word is faster (36.7 vs 44.8 ms) because our INT4 variant reads the prompt with BF16 weights.
+
+**Result: ablation** (`*_Orin_jetson_study_ablation*`): graph 42.3 → 27.2 ms (−18 % J); fused kernels 25.8; our GEMV 26.3 ms but −7 % J vs cuBLAS (0.606 vs 0.654); first word 640×480 / 1080p: fused prefill 210 / 1,696, fused vision 181 / 1,464, GPU preprocessing 171 / 1,422 ms; vision-encoder graph no effect end to end.
+
+**Result: sweeps.** Time per word flat from 32 to 512 words (HF ~42, ours ~25.5, INT4 ~10.2 ms). First-word gain 1.48× / 1.36× / 1.30× at 640×480 / 1280×720 / 1080p. Batch 1 → 8 (text, 128 words): ours BF16 step stays ~26 ms, 39 → 307 words/s; INT8 step grows 13.3 → 37.1 ms (216 words/s at batch 8): on 8 SMs the int8 → float conversion per row makes INT8 the single-stream choice, BF16 the multi-stream one.
+
+**Result: GEMV microbenchmark** (`*_Orin_jetson_study_gemv.txt`): ours BF16 90–93 GB/s on the large shapes (cuBLAS 80–90), INT8 84–93 GB/s, INT4 44–66 GB/s (compute-bound, as ncu showed on Nov 17). The first shape (qkv) runs slower than on Nov 17 (207 vs 137 µs): the GPU clock is not locked in the 40 W mode and still ramps up at the start.
+
+**Found and fixed: our runtime kept a second copy of the merged weights.** Ours BF16 peaked at 4.67 GB vs HF 3.26 (INT8 decode 5.78, INT4 5.29). The merged q|k|v and w1|w3 matrices were built with `torch.cat` while autograd was on; HF's weights are Parameters with `requires_grad`, so the AccumulateGrad nodes of the recorded graph kept every original weight alive (~1.07 GB in the language model, 0.2 GB in the vision encoder). Found with `profiling/mem_probe.py` (no leak when the variant was built under `no_grad`) and a memory trace inside `bench.py`. Fix: build under `no_grad`, HF's modules point at views of the merged matrices (`runtime.py`, `vision.py`). Peak at 1080p now: ours BF16 **3.39 GB**, INT8 decode 4.51, INT4 4.02, INT8 everywhere 2.19 (unchanged; it already dropped the copies). Timings and outputs unchanged.
+
+**vLLM on the board.** The Jetson AI Lab mirror's vLLM 0.20.0 wheel (aarch64, cu130) declares no torch version; the resolver took torch 2.15 (cu132) from PyPI and `vllm._C` failed with an undefined symbol (`torch::Library::_def` with `at::Tag`, then `c10::MessageLogger(const char*, int, int, bool)`), which pins it to torch 2.10. Rebuilt `.venv-vllm` with torch 2.10.0+cu130 first and vLLM under a constraint (`setup_refs.sh`). Then `xgrammar` and `torchvision` (0.25+cu130) were missing and FlashInfer's two packages disagreed (0.6.13 vs 0.6.15.post1, aligned to 0.6.13). The engine then fails with "no kernel image is available": `cuobjdump` shows the `_C.abi3.so` built for sm_110 / sm_120 (32 / 40 kernels) and only 11 for sm_80, i.e. the CUDA 13 wheel targets Jetson Thor, not the Orin. The JetPack 6 (cu126, sm_87) wheel did not resolve on JetPack 7.2. **vLLM is reported as not runnable on the Orin with this stack**; the Blackwell comparison (vLLM 2.36 vs ours 2.07 ms) stands.
+
+**Correctness on the board after the fix:** 109/109 kernel tests, 36/36 INT8 GEMM, GPTQ tests 0 failures, next word vs HF BF16 125 / 126 / 127 of 127 (text / 640×480 / 1080p; every flip an exact tie), INT8 126 / 125 / 125, INT4 GPTQ 117 / 116 / 114, vision graph bit-identical. GPU preprocessing vs HF on Arm: ≤ one pixel level (HF's CPU resize path on Arm; the test reports it as 26 "failures", all with max diff 0.0078). `tests/test_int8_gemm.py`: its speed table now skips shapes that PyTorch's cuBLASLt INT8 GEMM rejects on the Orin (N = 4304).
+
+**Quality on the board** (1,000 questions, 200 per benchmark, paired vs HF): ours BF16 +0.1, INT8 decode +0.1, INT8 everywhere −0.2, INT4 GPTQ +0.1 points (mean of 5); every McNemar p ≥ 0.5. llama.cpp on the same questions: Q8_0 −0.1, Q4_0 −0.4, Q4_K_M −0.4 points (smallest p 0.22). The whole-process system-memory measurement (`profiling/peak_sysmem.py`, MemAvailable) was not used: on the Jetson it counts memory-mapped weights (llama.cpp) as reclaimable cache and catches load-time spikes (INT8 everywhere 5.2 GB vs 2.19 GB allocated).
+
+**Takeaway:** on the Jetson the honest split is: CUDA graphs give the per-word speed, the custom kernels give the energy and the first word, quantization gives the rest. Against the strongest edge engine (llama.cpp) we match it per word in 4-bit and are 2.3–2.7× faster to the first word with images.
+
 ## 2026-11-17 (afternoon): ablation per GPU, vision-encoder CUDA graph, Nsight Compute on the Jetson, no-fan rules  (Claude)
 **Goal:** the three open points of the Eval 2 "left for the final" list that fit before the evaluation: an ablation table per GPU, a CUDA graph for the vision encoder, Nsight Compute counters on the Jetson.
 
