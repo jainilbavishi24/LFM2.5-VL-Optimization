@@ -1,0 +1,959 @@
+{
+  "llama_cpp": "a4e5552 Fri Dec 4 11:18:34 2026 +0200",
+  "env": {
+    "gpu_name": "Orin (nvgpu)",
+    "power_mode": [
+      "NV Power Mode: 40W"
+    ],
+    "hostname": "gautam"
+  },
+  "args": {
+    "llama": "/home/gautam/ext/llama.cpp",
+    "gguf_dir": "/home/gautam/ext/gguf",
+    "quants": "BF16,Q8_0,Q4_0,Q4_K_M",
+    "mmproj": "mmproj-LFM2.5-VL-1.6b-BF16.gguf",
+    "workloads": "text,img_small,img_fhd",
+    "gen_lens": "1,128",
+    "warmup": 2,
+    "repeats": 5,
+    "tag": "jetson_refs_llamacpp"
+  },
+  "rows": [
+    {
+      "engine": "llama.cpp",
+      "quant": "BF16",
+      "workload": "text",
+      "gen": 1,
+      "prompt_tokens": 18,
+      "out_tokens": 1,
+      "wall_ms_median": 83.80729800046538,
+      "wall_ms_all": [
+        84.81536299950676,
+        84.53877799911425,
+        83.65465400129324,
+        83.80729800046538,
+        81.92083600079059
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 18,
+        "prompt_ms": 76.198,
+        "prompt_per_token_ms": 4.2332222222222216,
+        "prompt_per_second": 236.22667261607918,
+        "predicted_n": 1,
+        "predicted_ms": 0.001,
+        "predicted_per_token_ms": 0.0,
+        "predicted_per_second": 0.0
+      },
+      "energy": {
+        "duration_s": 0.41933304499980295,
+        "n_power_samples": 34,
+        "energy_j": 5.325736689821424,
+        "power_avg_w": 12.889554823529412,
+        "power_max_w": 14.578624,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 57.906
+      },
+      "energy_j_per_run": 1.0651473379642848,
+      "text": "A"
+    },
+    {
+      "engine": "llama.cpp",
+      "quant": "BF16",
+      "workload": "text",
+      "gen": 128,
+      "prompt_tokens": 18,
+      "out_tokens": 128,
+      "wall_ms_median": 3848.5132989990234,
+      "wall_ms_all": [
+        3847.5668329992914,
+        3852.296236997063,
+        3844.742100998701,
+        3849.0481629996793,
+        3848.5132989990234
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 18,
+        "prompt_ms": 54.304,
+        "prompt_per_token_ms": 3.016888888888889,
+        "prompt_per_second": 331.46729522687093,
+        "predicted_n": 128,
+        "predicted_ms": 3788.629,
+        "predicted_per_token_ms": 29.831724409448817,
+        "predicted_per_second": 33.52136089334691
+      },
+      "energy": {
+        "duration_s": 19.242532917000062,
+        "n_power_samples": 1585,
+        "energy_j": 456.3692783233385,
+        "power_avg_w": 23.716498574132494,
+        "power_max_w": 23.871808,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 62.187
+      },
+      "energy_j_per_run": 91.2738556646677,
+      "text": "A bicycle is a two-wheeled vehicle that is powered by the rider's pedaling. The basic components of a bicycle include the frame, wheels, handlebars, seat, pedals, and chain.\n\nThe frame is the main structure of the bicycle and provides support for the other components. It is typically made of metal o"
+    },
+    {
+      "engine": "llama.cpp",
+      "quant": "BF16",
+      "workload": "img_small",
+      "gen": 1,
+      "prompt_tokens": 252,
+      "out_tokens": 1,
+      "wall_ms_median": 456.6031979993568,
+      "wall_ms_all": [
+        456.6031979993568,
+        457.40005699917674,
+        455.9807459991134,
+        454.30993899935856,
+        457.047149000573
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 252,
+        "prompt_ms": 341.357,
+        "prompt_per_token_ms": 1.3545912698412699,
+        "prompt_per_second": 738.230064126413,
+        "predicted_n": 1,
+        "predicted_ms": 0.001,
+        "predicted_per_token_ms": 0.0,
+        "predicted_per_second": 0.0
+      },
+      "energy": {
+        "duration_s": 2.2816336110008706,
+        "n_power_samples": 187,
+        "energy_j": 48.16637149511592,
+        "power_avg_w": 21.129073625668447,
+        "power_max_w": 22.986176,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 61.906
+      },
+      "energy_j_per_run": 9.633274299023183,
+      "text": "Two"
+    },
+    {
+      "engine": "llama.cpp",
+      "quant": "BF16",
+      "workload": "img_small",
+      "gen": 128,
+      "prompt_tokens": 252,
+      "out_tokens": 128,
+      "wall_ms_median": 4279.041791000054,
+      "wall_ms_all": [
+        4288.532659000339,
+        4294.114541000454,
+        4257.1680459986965,
+        4279.041791000054,
+        4276.808917999006
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 252,
+        "prompt_ms": 340.112,
+        "prompt_per_token_ms": 1.3496507936507938,
+        "prompt_per_second": 740.9323987392388,
+        "predicted_n": 128,
+        "predicted_ms": 3850.581,
+        "predicted_per_token_ms": 30.319535433070868,
+        "predicted_per_second": 32.982035697989474
+      },
+      "energy": {
+        "duration_s": 21.396048238999356,
+        "n_power_samples": 1758,
+        "energy_j": 501.2584878155695,
+        "power_avg_w": 23.429701824800908,
+        "power_max_w": 23.75104,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 63.125
+      },
+      "energy_j_per_run": 100.2516975631139,
+      "text": "Two cats are sleeping on a pink blanket on a red couch. One cat is lying on its side, while the other is lying on its back. There are two remote controls on the couch, one near each cat. The cats appear to be relaxed and comfortable in their cozy environment. The image captures a peaceful moment of "
+    },
+    {
+      "engine": "llama.cpp",
+      "quant": "BF16",
+      "workload": "img_fhd",
+      "gen": 1,
+      "prompt_tokens": 2327,
+      "out_tokens": 1,
+      "wall_ms_median": 3221.712963997561,
+      "wall_ms_all": [
+        3223.0080439985613,
+        3219.8363879979297,
+        3220.594782000262,
+        3222.0929759969295,
+        3221.712963997561
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 2327,
+        "prompt_ms": 2832.647,
+        "prompt_per_token_ms": 1.217295659647615,
+        "prompt_per_second": 821.4931122727259,
+        "predicted_n": 1,
+        "predicted_ms": 0.001,
+        "predicted_per_token_ms": 0.0,
+        "predicted_per_second": 0.0
+      },
+      "energy": {
+        "duration_s": 16.107502378999925,
+        "n_power_samples": 1311,
+        "energy_j": 387.3029703787614,
+        "power_avg_w": 24.017919658276124,
+        "power_max_w": 26.446336,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 64.562
+      },
+      "energy_j_per_run": 77.46059407575228,
+      "text": "Two"
+    },
+    {
+      "engine": "llama.cpp",
+      "quant": "BF16",
+      "workload": "img_fhd",
+      "gen": 128,
+      "prompt_tokens": 2327,
+      "out_tokens": 128,
+      "wall_ms_median": 7097.532301002502,
+      "wall_ms_all": [
+        7108.597203998215,
+        7088.513987000624,
+        7097.532301002502,
+        7097.366024998337,
+        7116.272088998812
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 2327,
+        "prompt_ms": 2833.127,
+        "prompt_per_token_ms": 1.2175019338203696,
+        "prompt_per_second": 821.3539315392497,
+        "predicted_n": 128,
+        "predicted_ms": 3887.094,
+        "predicted_per_token_ms": 30.60703937007874,
+        "predicted_per_second": 32.672222488059205
+      },
+      "energy": {
+        "duration_s": 35.50866398699873,
+        "n_power_samples": 2907,
+        "energy_j": 846.03179018183,
+        "power_avg_w": 23.82577716133471,
+        "power_max_w": 26.446336,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 65.468
+      },
+      "energy_j_per_run": 169.206358036366,
+      "text": "Two cats are sleeping on a pink couch, one with its head down and the other with its head up. There are two remote controls on the couch, one to the left of the cat with its head down and the other to the right of the cat with its head up. The cat with its head up has a green collar. The couch is re"
+    },
+    {
+      "engine": "llama.cpp",
+      "quant": "Q8_0",
+      "workload": "text",
+      "gen": 1,
+      "prompt_tokens": 18,
+      "out_tokens": 1,
+      "wall_ms_median": 41.651096998975845,
+      "wall_ms_all": [
+        50.578013997437665,
+        51.82698399949004,
+        41.651096998975845,
+        41.529524998622946,
+        41.50971699709771
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 18,
+        "prompt_ms": 36.259,
+        "prompt_per_token_ms": 2.014388888888889,
+        "prompt_per_second": 496.4284729308585,
+        "predicted_n": 1,
+        "predicted_ms": 0.001,
+        "predicted_per_token_ms": 0.0,
+        "predicted_per_second": 0.0
+      },
+      "energy": {
+        "duration_s": 0.22744190800221986,
+        "n_power_samples": 19,
+        "energy_j": 2.9836403670557776,
+        "power_avg_w": 13.001896421052631,
+        "power_max_w": 15.386304,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 61.531
+      },
+      "energy_j_per_run": 0.5967280734111555,
+      "text": "A"
+    },
+    {
+      "engine": "llama.cpp",
+      "quant": "Q8_0",
+      "workload": "text",
+      "gen": 128,
+      "prompt_tokens": 18,
+      "out_tokens": 128,
+      "wall_ms_median": 2060.725306000677,
+      "wall_ms_all": [
+        2061.2385060012457,
+        2060.725306000677,
+        2058.561298999848,
+        2061.8004449970613,
+        2060.457169001893
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 18,
+        "prompt_ms": 37.437,
+        "prompt_per_token_ms": 2.079833333333333,
+        "prompt_per_second": 480.8077570318135,
+        "predicted_n": 128,
+        "predicted_ms": 2017.474,
+        "predicted_per_token_ms": 15.885622047244095,
+        "predicted_per_second": 62.950005799331244
+      },
+      "energy": {
+        "duration_s": 10.303117456998734,
+        "n_power_samples": 848,
+        "energy_j": 250.7418063880517,
+        "power_avg_w": 24.338362113207545,
+        "power_max_w": 24.515904,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 64.843
+      },
+      "energy_j_per_run": 50.14836127761034,
+      "text": "A bicycle is a two-wheeled vehicle that is powered by the rider's pedaling. The basic components of a bicycle include the frame, wheels, handlebars, seat, pedals, and chain.\n\nThe frame is the main structure of the bicycle and provides support for the other components. It is typically made of metal o"
+    },
+    {
+      "engine": "llama.cpp",
+      "quant": "Q8_0",
+      "workload": "img_small",
+      "gen": 1,
+      "prompt_tokens": 252,
+      "out_tokens": 1,
+      "wall_ms_median": 437.96431599912466,
+      "wall_ms_all": [
+        439.73109500075225,
+        437.96431599912466,
+        437.0751040005416,
+        437.222019998444,
+        438.78533500173944
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 252,
+        "prompt_ms": 321.575,
+        "prompt_per_token_ms": 1.2760912698412699,
+        "prompt_per_second": 783.6430070745549,
+        "predicted_n": 1,
+        "predicted_ms": 0.001,
+        "predicted_per_token_ms": 0.0,
+        "predicted_per_second": 0.0
+      },
+      "energy": {
+        "duration_s": 2.1910609189981187,
+        "n_power_samples": 180,
+        "energy_j": 44.49461525030434,
+        "power_avg_w": 20.245912533333332,
+        "power_max_w": 21.657728,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 64.406
+      },
+      "energy_j_per_run": 8.89892305006087,
+      "text": "Two"
+    },
+    {
+      "engine": "llama.cpp",
+      "quant": "Q8_0",
+      "workload": "img_small",
+      "gen": 128,
+      "prompt_tokens": 252,
+      "out_tokens": 128,
+      "wall_ms_median": 2455.6295210022654,
+      "wall_ms_all": [
+        2444.284539000364,
+        2455.6295210022654,
+        2453.731761997915,
+        2466.9616060018598,
+        2473.3228379991488
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 252,
+        "prompt_ms": 322.016,
+        "prompt_per_token_ms": 1.27784126984127,
+        "prompt_per_second": 782.5698101957665,
+        "predicted_n": 128,
+        "predicted_ms": 2038.586,
+        "predicted_per_token_ms": 16.051858267716536,
+        "predicted_per_second": 62.298083083078176
+      },
+      "energy": {
+        "duration_s": 12.29419696200057,
+        "n_power_samples": 1005,
+        "energy_j": 291.1044051048313,
+        "power_avg_w": 23.683229866666665,
+        "power_max_w": 24.515904,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 65.062
+      },
+      "energy_j_per_run": 58.22088102096626,
+      "text": "Two cats are sleeping on a pink blanket on a red couch. One cat is lying on its side, while the other is lying on its back. There are two remote controls on the couch, one near each cat. The cats appear to be relaxed and comfortable in their cozy environment. The image captures a peaceful moment of "
+    },
+    {
+      "engine": "llama.cpp",
+      "quant": "Q8_0",
+      "workload": "img_fhd",
+      "gen": 1,
+      "prompt_tokens": 2327,
+      "out_tokens": 1,
+      "wall_ms_median": 3163.2102559997293,
+      "wall_ms_all": [
+        3157.821660999616,
+        3168.6809940001694,
+        3165.3530770017824,
+        3161.769854999875,
+        3163.2102559997293
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 2327,
+        "prompt_ms": 2771.02,
+        "prompt_per_token_ms": 1.1908122045552214,
+        "prompt_per_second": 839.7629753664716,
+        "predicted_n": 1,
+        "predicted_ms": 0.001,
+        "predicted_per_token_ms": 0.0,
+        "predicted_per_second": 0.0
+      },
+      "energy": {
+        "duration_s": 15.817181997997977,
+        "n_power_samples": 1290,
+        "energy_j": 359.40978190820107,
+        "power_avg_w": 22.705548551937984,
+        "power_max_w": 24.959232,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 66.0
+      },
+      "energy_j_per_run": 71.88195638164021,
+      "text": "Two"
+    },
+    {
+      "engine": "llama.cpp",
+      "quant": "Q8_0",
+      "workload": "img_fhd",
+      "gen": 128,
+      "prompt_tokens": 2327,
+      "out_tokens": 128,
+      "wall_ms_median": 5256.318841999018,
+      "wall_ms_all": [
+        5268.061466002109,
+        5250.829636999697,
+        5256.318841999018,
+        5268.014107001363,
+        5252.558816999226
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 2327,
+        "prompt_ms": 2772.439,
+        "prompt_per_token_ms": 1.191422002578427,
+        "prompt_per_second": 839.3331647693602,
+        "predicted_n": 128,
+        "predicted_ms": 2089.907,
+        "predicted_per_token_ms": 16.45596062992126,
+        "predicted_per_second": 60.76825428117136
+      },
+      "energy": {
+        "duration_s": 26.296093086999463,
+        "n_power_samples": 2151,
+        "energy_j": 612.3399549386473,
+        "power_avg_w": 23.284948172942816,
+        "power_max_w": 24.91904,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 66.406
+      },
+      "energy_j_per_run": 122.46799098772946,
+      "text": "Two cats are sleeping on a pink couch, one with its head down and the other with its head up. There are two remote controls on the couch, one near the cat with its head down and the other near the cat with its head up. The cats have striped fur. The couch is red. The cats are sleeping. The remote co"
+    },
+    {
+      "engine": "llama.cpp",
+      "quant": "Q4_0",
+      "workload": "text",
+      "gen": 1,
+      "prompt_tokens": 18,
+      "out_tokens": 1,
+      "wall_ms_median": 36.66171699660481,
+      "wall_ms_all": [
+        39.71154499959084,
+        40.93062600077246,
+        36.66171699660481,
+        34.73522200147272,
+        34.551151999039575
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 18,
+        "prompt_ms": 29.701,
+        "prompt_per_token_ms": 1.6500555555555556,
+        "prompt_per_second": 606.0402006666442,
+        "predicted_n": 1,
+        "predicted_ms": 0.001,
+        "predicted_per_token_ms": 0.0,
+        "predicted_per_second": 0.0
+      },
+      "energy": {
+        "duration_s": 0.18719328999941354,
+        "n_power_samples": 15,
+        "energy_j": 2.180448771018535,
+        "power_avg_w": 11.7471744,
+        "power_max_w": 13.469184,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 62.718
+      },
+      "energy_j_per_run": 0.436089754203707,
+      "text": "A"
+    },
+    {
+      "engine": "llama.cpp",
+      "quant": "Q4_0",
+      "workload": "text",
+      "gen": 128,
+      "prompt_tokens": 18,
+      "out_tokens": 128,
+      "wall_ms_median": 1378.0078930030868,
+      "wall_ms_all": [
+        1377.820015000907,
+        1376.1377519986127,
+        1380.3594580022036,
+        1380.1149389983038,
+        1378.0078930030868
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 18,
+        "prompt_ms": 30.352,
+        "prompt_per_token_ms": 1.6862222222222223,
+        "prompt_per_second": 593.0416447021613,
+        "predicted_n": 128,
+        "predicted_ms": 1342.536,
+        "predicted_per_token_ms": 10.571149606299214,
+        "predicted_per_second": 94.59709087875484
+      },
+      "energy": {
+        "duration_s": 6.892654623999988,
+        "n_power_samples": 570,
+        "energy_j": 161.16022417960224,
+        "power_avg_w": 23.38831225263158,
+        "power_max_w": 23.54976,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 65.437
+      },
+      "energy_j_per_run": 32.23204483592045,
+      "text": "A bicycle is a human-powered vehicle that uses a combination of mechanical components to enable movement. It consists of several key parts, including the frame, wheels, pedals, handlebars, and chain.\n\nThe frame is the main structural component of the bicycle and provides support for the other parts."
+    },
+    {
+      "engine": "llama.cpp",
+      "quant": "Q4_0",
+      "workload": "img_small",
+      "gen": 1,
+      "prompt_tokens": 252,
+      "out_tokens": 1,
+      "wall_ms_median": 435.702995997417,
+      "wall_ms_all": [
+        419.2877679997764,
+        434.0432930002862,
+        435.702995997417,
+        437.6471550021961,
+        436.50708600034704
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 252,
+        "prompt_ms": 318.649,
+        "prompt_per_token_ms": 1.2644801587301588,
+        "prompt_per_second": 790.838822654394,
+        "predicted_n": 1,
+        "predicted_ms": 0.001,
+        "predicted_per_token_ms": 0.0,
+        "predicted_per_second": 0.0
+      },
+      "energy": {
+        "duration_s": 2.163696921998053,
+        "n_power_samples": 176,
+        "energy_j": 43.21251228461601,
+        "power_avg_w": 20.006191272727275,
+        "power_max_w": 21.174656,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 65.562
+      },
+      "energy_j_per_run": 8.642502456923202,
+      "text": "Two"
+    },
+    {
+      "engine": "llama.cpp",
+      "quant": "Q4_0",
+      "workload": "img_small",
+      "gen": 128,
+      "prompt_tokens": 252,
+      "out_tokens": 128,
+      "wall_ms_median": 1770.6383380027546,
+      "wall_ms_all": [
+        1780.3712009990704,
+        1767.7993639990746,
+        1770.3013980026299,
+        1770.6383380027546,
+        1791.6189630013832
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 252,
+        "prompt_ms": 318.668,
+        "prompt_per_token_ms": 1.2645555555555557,
+        "prompt_per_second": 790.7916703277391,
+        "predicted_n": 128,
+        "predicted_ms": 1360.821,
+        "predicted_per_token_ms": 10.715125984251967,
+        "predicted_per_second": 93.32601422229669
+      },
+      "energy": {
+        "duration_s": 8.881015450002451,
+        "n_power_samples": 732,
+        "energy_j": 201.5270548033174,
+        "power_avg_w": 22.69678443715847,
+        "power_max_w": 23.54976,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 65.625
+      },
+      "energy_j_per_run": 40.30541096066348,
+      "text": "Two cats are sleeping on a pink blanket on a red couch. One cat is lying on its side, while the other is lying on its back. There are two remote controls on the couch, one near the cat on the left and the other near the cat on the right. The cats appear to be relaxed and comfortable in their cozy en"
+    },
+    {
+      "engine": "llama.cpp",
+      "quant": "Q4_0",
+      "workload": "img_fhd",
+      "gen": 1,
+      "prompt_tokens": 2327,
+      "out_tokens": 1,
+      "wall_ms_median": 3163.151510001626,
+      "wall_ms_all": [
+        3161.7436230008025,
+        3175.6884019996505,
+        3163.151510001626,
+        3181.1144050006988,
+        3153.9070140024705
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 2327,
+        "prompt_ms": 2781.929,
+        "prompt_per_token_ms": 1.19550021486893,
+        "prompt_per_second": 836.4699458541178,
+        "predicted_n": 1,
+        "predicted_ms": 0.001,
+        "predicted_per_token_ms": 0.0,
+        "predicted_per_second": 0.0
+      },
+      "energy": {
+        "duration_s": 15.835976582999137,
+        "n_power_samples": 1293,
+        "energy_j": 354.47470388745984,
+        "power_avg_w": 22.368286589327145,
+        "power_max_w": 24.597504,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 66.718
+      },
+      "energy_j_per_run": 70.89494077749197,
+      "text": "Two"
+    },
+    {
+      "engine": "llama.cpp",
+      "quant": "Q4_0",
+      "workload": "img_fhd",
+      "gen": 128,
+      "prompt_tokens": 2327,
+      "out_tokens": 128,
+      "wall_ms_median": 4574.711968001793,
+      "wall_ms_all": [
+        4550.418848000845,
+        4587.605062999501,
+        4532.97885199936,
+        4574.711968001793,
+        4581.776809001894
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 2327,
+        "prompt_ms": 2779.897,
+        "prompt_per_token_ms": 1.194626987537602,
+        "prompt_per_second": 837.0813738782409,
+        "predicted_n": 128,
+        "predicted_ms": 1409.876,
+        "predicted_per_token_ms": 11.101385826771653,
+        "predicted_per_second": 90.07884381321477
+      },
+      "energy": {
+        "duration_s": 22.827804734999518,
+        "n_power_samples": 1867,
+        "energy_j": 517.5974814024652,
+        "power_avg_w": 22.676658048205677,
+        "power_max_w": 24.637696,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 67.031
+      },
+      "energy_j_per_run": 103.51949628049303,
+      "text": "Two cats are sleeping on a pink blanket on a red couch, with one cat's paws resting on a remote control. The cat on the left has a green collar and is lying on its side, while the cat on the right is lying on its back. The cat on the right has a striped coat. The remote control on the left has a blu"
+    },
+    {
+      "engine": "llama.cpp",
+      "quant": "Q4_K_M",
+      "workload": "text",
+      "gen": 1,
+      "prompt_tokens": 18,
+      "out_tokens": 1,
+      "wall_ms_median": 36.5526259993203,
+      "wall_ms_all": [
+        37.82050700101536,
+        36.500687998341164,
+        36.5526259993203,
+        36.45374199913931,
+        37.580146999971475
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 18,
+        "prompt_ms": 31.461,
+        "prompt_per_token_ms": 1.7478333333333333,
+        "prompt_per_second": 572.1369314389244,
+        "predicted_n": 1,
+        "predicted_ms": 0.001,
+        "predicted_per_token_ms": 0.0,
+        "predicted_per_second": 0.0
+      },
+      "energy": {
+        "duration_s": 0.18529732400202192,
+        "n_power_samples": 15,
+        "energy_j": 1.9311088709048927,
+        "power_avg_w": 10.165806933333332,
+        "power_max_w": 11.487232,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 63.156
+      },
+      "energy_j_per_run": 0.3862217741809785,
+      "text": "A"
+    },
+    {
+      "engine": "llama.cpp",
+      "quant": "Q4_K_M",
+      "workload": "text",
+      "gen": 128,
+      "prompt_tokens": 18,
+      "out_tokens": 128,
+      "wall_ms_median": 1715.7237680003163,
+      "wall_ms_all": [
+        1708.5161389986752,
+        1716.5494910004782,
+        1719.7150030006014,
+        1711.0874870013504,
+        1715.7237680003163
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 18,
+        "prompt_ms": 26.414,
+        "prompt_per_token_ms": 1.4674444444444446,
+        "prompt_per_second": 681.4568032104187,
+        "predicted_n": 128,
+        "predicted_ms": 1683.698,
+        "predicted_per_token_ms": 13.257464566929135,
+        "predicted_per_second": 75.42920404965736
+      },
+      "energy": {
+        "duration_s": 8.571911387,
+        "n_power_samples": 708,
+        "energy_j": 198.0049278110657,
+        "power_avg_w": 23.09710743502825,
+        "power_max_w": 23.428992,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 66.093
+      },
+      "energy_j_per_run": 39.60098556221314,
+      "text": "A bicycle is a two-wheeled vehicle that is powered by a rider pedaling. The bicycle consists of several components that work together to enable the rider to move forward.\n\nThe bicycle has two wheels, one at the front and one at the back. The front wheel is smaller than the back wheel, and the front "
+    },
+    {
+      "engine": "llama.cpp",
+      "quant": "Q4_K_M",
+      "workload": "img_small",
+      "gen": 1,
+      "prompt_tokens": 252,
+      "out_tokens": 1,
+      "wall_ms_median": 434.77173399878666,
+      "wall_ms_all": [
+        424.89099300291855,
+        434.77173399878666,
+        435.42663599873777,
+        436.3790509996761,
+        433.35453499821597
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 252,
+        "prompt_ms": 316.086,
+        "prompt_per_token_ms": 1.2543095238095239,
+        "prompt_per_second": 797.2513809532849,
+        "predicted_n": 1,
+        "predicted_ms": 0.001,
+        "predicted_per_token_ms": 0.0,
+        "predicted_per_second": 0.0
+      },
+      "energy": {
+        "duration_s": 2.165066604997264,
+        "n_power_samples": 178,
+        "energy_j": 42.64940514680278,
+        "power_avg_w": 19.711732494382023,
+        "power_max_w": 20.852608,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 66.218
+      },
+      "energy_j_per_run": 8.529881029360556,
+      "text": "Two"
+    },
+    {
+      "engine": "llama.cpp",
+      "quant": "Q4_K_M",
+      "workload": "img_small",
+      "gen": 128,
+      "prompt_tokens": 252,
+      "out_tokens": 128,
+      "wall_ms_median": 2112.96578800102,
+      "wall_ms_all": [
+        2127.6520319988776,
+        2112.96578800102,
+        2103.1373379992147,
+        2132.73981599923,
+        2091.6775690020586
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 252,
+        "prompt_ms": 317.924,
+        "prompt_per_token_ms": 1.2616031746031746,
+        "prompt_per_second": 792.6422667052503,
+        "predicted_n": 128,
+        "predicted_ms": 1689.731,
+        "predicted_per_token_ms": 13.304968503937008,
+        "predicted_per_second": 75.15989231422043
+      },
+      "energy": {
+        "duration_s": 10.568463047999103,
+        "n_power_samples": 867,
+        "energy_j": 237.9759344908176,
+        "power_avg_w": 22.51283465743945,
+        "power_max_w": 23.227712,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 66.593
+      },
+      "energy_j_per_run": 47.59518689816352,
+      "text": "Two cats are sleeping on a pink blanket on a red couch. One cat is lying on its side, while the other is lying on its back. There are two remote controls on the couch, one near the sleeping cat and the other near the cat on its back. The cats appear to be relaxed and comfortable in their cozy surrou"
+    },
+    {
+      "engine": "llama.cpp",
+      "quant": "Q4_K_M",
+      "workload": "img_fhd",
+      "gen": 1,
+      "prompt_tokens": 2327,
+      "out_tokens": 1,
+      "wall_ms_median": 3238.673681000364,
+      "wall_ms_all": [
+        3224.926188002428,
+        3238.673681000364,
+        3243.7788090028334,
+        3234.822291000455,
+        3245.4960819995904
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 2327,
+        "prompt_ms": 2844.095,
+        "prompt_per_token_ms": 1.2222152986678125,
+        "prompt_per_second": 818.1864529841656,
+        "predicted_n": 1,
+        "predicted_ms": 0.001,
+        "predicted_per_token_ms": 0.0,
+        "predicted_per_second": 0.0
+      },
+      "energy": {
+        "duration_s": 16.188066214999708,
+        "n_power_samples": 1322,
+        "energy_j": 359.6417806518348,
+        "power_avg_w": 22.213006426626325,
+        "power_max_w": 24.476928,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 67.687
+      },
+      "energy_j_per_run": 71.92835613036695,
+      "text": "Two"
+    },
+    {
+      "engine": "llama.cpp",
+      "quant": "Q4_K_M",
+      "workload": "img_fhd",
+      "gen": 128,
+      "prompt_tokens": 2327,
+      "out_tokens": 128,
+      "wall_ms_median": 4963.028906000545,
+      "wall_ms_all": [
+        4963.028906000545,
+        4977.692460000981,
+        4972.941776002699,
+        4946.568878000107,
+        4958.880386999226
+      ],
+      "server_timings": {
+        "cache_n": 0,
+        "prompt_n": 2327,
+        "prompt_ms": 2848.705,
+        "prompt_per_token_ms": 1.2241963902019768,
+        "prompt_per_second": 816.8623988794909,
+        "predicted_n": 128,
+        "predicted_ms": 1708.452,
+        "predicted_per_token_ms": 13.452377952755905,
+        "predicted_per_second": 74.33629976142146
+      },
+      "energy": {
+        "duration_s": 24.819536676001007,
+        "n_power_samples": 2027,
+        "energy_j": 559.621548798576,
+        "power_avg_w": 22.54399936852491,
+        "power_max_w": 24.51712,
+        "sm_clock_min_mhz": 1173.0,
+        "sm_clock_avg_mhz": 1173.0,
+        "temp_max_c": 67.906
+      },
+      "energy_j_per_run": 111.9243097597152,
+      "text": "Two cats are sleeping on a pink blanket on a red couch, with remote controls nearby. One cat is lying on its side, while the other is curled up. The cats have striped fur. The remote controls are white with colorful buttons. The couch has a red cushion. The blanket is pink and covers the couch. The "
+    }
+  ]
+}

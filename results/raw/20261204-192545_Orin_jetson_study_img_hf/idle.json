@@ -1,0 +1,11 @@
+{
+  "duration_s": 3.000412798002799,
+  "n_power_samples": 246,
+  "energy_j": 20.24353579057577,
+  "power_avg_w": 6.749529756097561,
+  "power_max_w": 7.859328,
+  "sm_clock_min_mhz": 1173.0,
+  "sm_clock_avg_mhz": 1173.0,
+  "temp_max_c": 56.906,
+  "idle_power_w": 6.746916892252533
+}
