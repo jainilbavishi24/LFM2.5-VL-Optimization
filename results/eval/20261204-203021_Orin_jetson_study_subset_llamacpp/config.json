@@ -1,0 +1,11 @@
+{
+  "llama": "/home/gautam/ext/llama.cpp",
+  "gguf_dir": "/home/gautam/ext/gguf",
+  "quants": "Q4_0,Q4_K_M,Q8_0",
+  "mmproj": "mmproj-LFM2.5-VL-1.6b-BF16.gguf",
+  "benches": "mmstar,pope,ocrbench,chartqa,textvqa",
+  "limit": "200",
+  "ref_run": "results/eval/20261117-025745_Orin_jetson_subset",
+  "tag": "jetson_study_subset_llamacpp",
+  "llama_cpp": "a4e5552 Fri Dec 4 11:18:34 2026 +0200"
+}

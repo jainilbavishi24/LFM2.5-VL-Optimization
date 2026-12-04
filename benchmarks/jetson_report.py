@@ -322,7 +322,7 @@ def table_gemv(rows):
            "| INT8 GB/s | INT4 GB/s |", "|---|---|---|---|---|---|---|---|"]
     for r in rows:
         nb = r["n"] * r["k"]
-        out.append(f"| {r['name']} ({r['n']} × {r['k']}) | {r['cub']:.0f} | {r['ours']:.0f} | {r['i8']:.0f} | {r['i4']:.0f} | "
+        out.append(f"| {r['name'].replace('|', chr(92) + '|')} ({r['n']} × {r['k']}) | {r['cub']:.0f} | {r['ours']:.0f} | {r['i8']:.0f} | {r['i4']:.0f} | "
                    f"{2 * nb / r['ours'] / 1e3:.0f} | {nb / r['i8'] / 1e3:.0f} | {0.5 * nb / r['i4'] / 1e3:.0f} |")
     tot = {k: sum(r[k] for r in rows) for k in ("cub", "ours", "i8", "i4")}
     out.append(f"| sum of one of each | {tot['cub']:.0f} | {tot['ours']:.0f} | {tot['i8']:.0f} | {tot['i4']:.0f} | | | |")

@@ -1,0 +1,34 @@
+[guard] 19:38:11 66 C, waiting for < 60 C
+[guard] 19:38:41 64 C, waiting for < 60 C
+[guard] 19:39:11 64 C, waiting for < 60 C
+[guard] 19:39:41 63 C, waiting for < 60 C
+[guard] 19:40:11 63 C, waiting for < 60 C
+[guard] 19:40:41 63 C, waiting for < 60 C
+[guard] 19:41:11 63 C, waiting for < 60 C
+[guard] 19:41:42 62 C, waiting for < 60 C
+[guard] 19:42:12 62 C, waiting for < 60 C
+[guard] 19:42:42 62 C, waiting for < 60 C
+[guard] 19:43:12 62 C, waiting for < 60 C
+[guard] 19:43:42 62 C, waiting for < 60 C
+[guard] 19:44:12 61 C, waiting for < 60 C
+[guard] 19:44:42 61 C, waiting for < 60 C
+[guard] 19:45:12 61 C, waiting for < 60 C
+[guard] 19:45:42 61 C, waiting for < 60 C
+[guard] 19:46:12 61 C, waiting for < 60 C
+[guard] 19:46:42 61 C, waiting for < 60 C
+[guard] 19:47:12 60 C, waiting for < 60 C
+[guard] 19:47:42 60 C, waiting for < 60 C
+[guard] 19:48:12 60 C, waiting for < 60 C
+[guard] 19:48:42 60 C, waiting for < 60 C
+[guard] 19:49:12 60 C, waiting for < 60 C
+[guard] 19:49:42 60 C, waiting for < 60 C
+[guard] 19:50:12 60 C, waiting for < 60 C
+[guard] 19:50:42 start at 59 C, limit 85 C: .venv-ref/bin/python profiling/bench_gemv.py
+matrix                N x K |      cuBLAS bf16 |   ours bf16 (auto) | int8 shared(auto) / direct rows=1 / 2 / 4 | int4 (auto)
+qkv              3072x2048  |  206.7us 0.06TB/s |   207.1us 0.06TB/s | 102.4us 0.06 / 102.1us 0.06 / 102.7us 0.06 / 102.1us 0.06 | int4  72.1us (0.05TB/s)
+o / conv out     2048x2048  |  100.9us 0.08TB/s |    91.4us 0.09TB/s |  52.2us 0.08 /  47.5us 0.09 /  50.0us 0.08 /  47.7us 0.09 | int4  45.2us (0.05TB/s)
+conv in          6144x2048  |  274.0us 0.09TB/s |   276.0us 0.09TB/s | 134.9us 0.09 / 131.1us 0.10 / 133.4us 0.09 / 131.6us 0.10 | int4 119.5us (0.06TB/s)
+w1|w3           16384x2048  |  828.8us 0.08TB/s |   725.4us 0.09TB/s | 361.7us 0.09 / 363.7us 0.09 / 357.5us 0.09 / 371.2us 0.09 | int4 297.0us (0.06TB/s)
+w2               2048x8192  |  384.8us 0.09TB/s |   373.1us 0.09TB/s | 198.6us 0.08 / 176.1us 0.10 / 181.2us 0.09 / 182.3us 0.09 | int4 126.6us (0.07TB/s)
+lm_head         65536x2048  | 3448.6us 0.08TB/s |  2992.9us 0.09TB/s | 1492.6us 0.09 / 1468.1us 0.09 / 1497.2us 0.09 / 1536.6us 0.09 | int4 1152.4us (0.06TB/s)
+[guard] 19:50:52 done rc=0, peak 62 C

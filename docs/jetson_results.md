@@ -124,8 +124,12 @@ with an undefined symbol, so its environment pins PyTorch 2.10.0+cu130 (`scripts
 |---|---|---|---|---|---|---|---|---|---|
 | HF transformers | BF16 | 52.5 | 86.0 | 79.0 | 79.5 | 78.1 | 75.0 | +0.0 | – |
 | Ours BF16 | BF16 | 52.5 | 86.5 | 79.0 | 79.5 | 78.1 | 75.1 | +0.1 | 1.000 |
+| Ours INT8 decode | INT8 | 52.5 | 86.5 | 79.0 | 79.0 | 78.5 | 75.1 | +0.1 | 1.000 |
 | Ours INT8 everywhere | INT8 | 52.0 | 86.0 | 78.5 | 78.5 | 78.9 | 74.8 | -0.2 | 0.500 |
 | Ours INT4 GPTQ | INT4 | 51.5 | 86.5 | 79.0 | 79.5 | 79.0 | 75.1 | +0.1 | 0.500 |
+| llama.cpp Q8_0 | INT8 | 51.0 | 86.0 | 79.5 | 80.5 | 77.8 | 75.0 | -0.1 | 0.375 |
+| llama.cpp Q4_0 | INT4 | 50.0 | 87.5 | 77.0 | 79.5 | 79.0 | 74.6 | -0.4 | 0.219 |
+| llama.cpp Q4_K_M | INT4 (4-6 bit) | 49.5 | 86.5 | 79.0 | 80.0 | 78.1 | 74.6 | -0.4 | 0.263 |
 <!-- /auto:quality -->
 
 Quality was measured on 1,000 questions: 200 each from MMStar, POPE, OCRBench, ChartQA and TextVQA, the same
@@ -156,11 +160,31 @@ significant (README, `results/eval/*_l40_*fullsize`). The fanless Jetson runs th
 | fused_w4gptq_pf_vfused+gpuprep | ocrbench | 200 | 79.00 | +0.00 | 79.00 | 2 | 2 | 1.000 | 666.9 | 19.934 |
 | fused_w4gptq_pf_vfused+gpuprep | chartqa | 200 | 79.50 | +0.00 | 85.00 | 3 | 3 | 1.000 | 425.7 | 13.386 |
 | fused_w4gptq_pf_vfused+gpuprep | textvqa | 200 | 79.05 | +0.95 | 93.00 | 0 | 2 | 0.500 | 1142.2 | 36.961 |
+| fused_w8_pf_vfused+gpuprep | mmstar | 200 | 52.50 | +0.00 | 97.00 | 1 | 1 | 1.000 | 353.5 | 9.876 |
+| fused_w8_pf_vfused+gpuprep | pope | 200 | 86.50 | +0.50 | 99.50 | 0 | 1 | 1.000 | 257.0 | 7.424 |
+| fused_w8_pf_vfused+gpuprep | ocrbench | 200 | 79.00 | +0.00 | 93.00 | 0 | 0 | 1.000 | 855.4 | 24.616 |
+| fused_w8_pf_vfused+gpuprep | chartqa | 200 | 79.00 | -0.50 | 94.50 | 1 | 0 | 1.000 | 477.5 | 14.366 |
+| fused_w8_pf_vfused+gpuprep | textvqa | 200 | 78.55 | +0.45 | 97.50 | 0 | 1 | 1.000 | 1362.4 | 41.335 |
 | fused_w8all_pf_vfused+gpuprep | mmstar | 200 | 52.00 | -0.50 | 96.00 | 2 | 1 | 1.000 | 284.4 | 6.866 |
 | fused_w8all_pf_vfused+gpuprep | pope | 200 | 86.00 | +0.00 | 100.00 | 0 | 0 | 1.000 | 227.0 | 5.573 |
 | fused_w8all_pf_vfused+gpuprep | ocrbench | 200 | 78.50 | -0.50 | 88.50 | 1 | 0 | 1.000 | 763.2 | 19.137 |
 | fused_w8all_pf_vfused+gpuprep | chartqa | 200 | 78.50 | -1.00 | 91.50 | 2 | 0 | 0.500 | 476.4 | 12.029 |
 | fused_w8all_pf_vfused+gpuprep | textvqa | 200 | 78.90 | +0.80 | 98.00 | 0 | 2 | 0.500 | 1267.7 | 32.127 |
+| llamacpp_Q4_0 | mmstar | 200 | 50.00 | -2.50 | 64.50 | 12 | 7 | 0.359 | 392.9 | 8.777 |
+| llamacpp_Q4_0 | pope | 200 | 87.50 | +1.50 | 97.50 | 1 | 4 | 0.375 | 388.8 | 8.383 |
+| llamacpp_Q4_0 | ocrbench | 200 | 77.00 | -2.00 | 80.50 | 5 | 1 | 0.219 | 1042.6 | 23.966 |
+| llamacpp_Q4_0 | chartqa | 200 | 79.50 | +0.00 | 73.50 | 4 | 4 | 1.000 | 768.8 | 17.867 |
+| llamacpp_Q4_0 | textvqa | 200 | 78.95 | +0.85 | 92.00 | 1 | 3 | 0.625 | 2169.0 | 51.172 |
+| llamacpp_Q4_K_M | mmstar | 200 | 49.50 | -3.00 | 82.00 | 13 | 7 | 0.263 | 402.3 | 8.998 |
+| llamacpp_Q4_K_M | pope | 200 | 86.50 | +0.50 | 99.50 | 0 | 1 | 1.000 | 393.1 | 8.499 |
+| llamacpp_Q4_K_M | ocrbench | 200 | 79.00 | +0.00 | 81.50 | 2 | 2 | 1.000 | 1085.3 | 25.009 |
+| llamacpp_Q4_K_M | chartqa | 200 | 80.00 | +0.50 | 78.50 | 2 | 3 | 1.000 | 789.4 | 18.292 |
+| llamacpp_Q4_K_M | textvqa | 200 | 78.10 | +0.00 | 93.00 | 4 | 4 | 1.000 | 2219.5 | 52.272 |
+| llamacpp_Q8_0 | mmstar | 200 | 51.00 | -1.50 | 96.00 | 4 | 1 | 0.375 | 407.2 | 9.603 |
+| llamacpp_Q8_0 | pope | 200 | 86.00 | +0.00 | 100.00 | 0 | 0 | 1.000 | 396.8 | 8.965 |
+| llamacpp_Q8_0 | ocrbench | 200 | 79.50 | +0.50 | 91.00 | 0 | 1 | 1.000 | 1121.9 | 27.020 |
+| llamacpp_Q8_0 | chartqa | 200 | 80.50 | +1.00 | 95.50 | 0 | 2 | 0.500 | 785.5 | 19.032 |
+| llamacpp_Q8_0 | textvqa | 200 | 77.80 | -0.30 | 97.50 | 1 | 0 | 1.000 | 2185.3 | 53.449 |
 <!-- /auto:quality_pairs -->
 
 </details>
@@ -213,7 +237,15 @@ significant (README, `results/eval/*_l40_*fullsize`). The fanless Jetson runs th
 so nothing comes from cache):
 
 <!-- auto:gemv -->
-(no GEMV run)
+| Matrix (N × K) | cuBLAS BF16 (µs) | ours BF16 (µs) | ours INT8 (µs) | ours INT4 (µs) | BF16 GB/s (ours) | INT8 GB/s | INT4 GB/s |
+|---|---|---|---|---|---|---|---|
+| qkv (3072 × 2048) | 207 | 207 | 102 | 72 | 61 | 61 | 44 |
+| o / conv out (2048 × 2048) | 101 | 91 | 52 | 45 | 92 | 80 | 46 |
+| conv in (6144 × 2048) | 274 | 276 | 135 | 120 | 91 | 93 | 53 |
+| w1\|w3 (16384 × 2048) | 829 | 725 | 362 | 297 | 93 | 93 | 56 |
+| w2 (2048 × 8192) | 385 | 373 | 199 | 127 | 90 | 84 | 66 |
+| lm_head (65536 × 2048) | 3449 | 2993 | 1493 | 1152 | 90 | 90 | 58 |
+| sum of one of each | 5244 | 4666 | 2342 | 1813 | | | |
 <!-- /auto:gemv -->
 
 **Nsight Systems on the board** (Nov 17; `profiling/reports/20261117-0433*_Orin_nsys_*`): HF issues 22,644 kernel
