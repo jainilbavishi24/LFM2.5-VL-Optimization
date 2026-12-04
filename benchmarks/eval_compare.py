@@ -49,9 +49,13 @@ def main():
                 continue
             for line in f.read_text().splitlines():
                 r = json.loads(line)
-                ids = r["token_ids"]
-                r["token_ids"] = ids[: next((j for j, t in enumerate(ids) if t in eos), len(ids))]
+                ids = r.get("token_ids")  # engines that return text only (llama-server) have no token ids
+                if ids is not None:
+                    r["token_ids"] = ids[: next((j for j, t in enumerate(ids) if t in eos), len(ids))]
                 rows[f.stem][r["bench"]][r["id"]] = r
+
+    def answer(r):  # text-only rows are compared by their answer text
+        return " ".join(r["pred"].split()).lower()
 
     ref = rows.get(args.ref)
     if ref is None:
@@ -66,11 +70,12 @@ def main():
                 continue
             sv = [by_id[i]["score"] for i in ids]
             sr = [ref[bench][i]["score"] for i in ids]
-            same = sum(by_id[i]["token_ids"] == ref[bench][i]["token_ids"] for i in ids) / len(ids)
+            same = sum(answer(by_id[i]) == answer(ref[bench][i]) if "token_ids" not in by_id[i]
+                       else by_id[i]["token_ids"] == ref[bench][i]["token_ids"] for i in ids) / len(ids)
             b = sum(r >= 0.5 > v for r, v in zip(sr, sv))
             c = sum(v >= 0.5 > r for r, v in zip(sr, sv))
             s = summ.get((var, bench), {})
-            e2e = statistics.mean(by_id[i]["pre_ms"] + by_id[i]["gen_ms"] for i in ids)
+            e2e = statistics.mean(by_id[i].get("e2e_ms") or by_id[i]["pre_ms"] + by_id[i]["gen_ms"] for i in ids)
             out.append([var, bench, len(ids), f"{100 * statistics.mean(sv):.2f}",
                         f"{100 * (statistics.mean(sv) - statistics.mean(sr)):+.2f}", f"{100 * same:.2f}", b, c,
                         f"{mcnemar_exact(b, c):.3f}", f"{e2e:.1f}",
